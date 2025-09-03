@@ -1,4 +1,10 @@
 
+using JopApp.Domain.Interfaces;
+using JopApp.Infrastructure.DBContext;
+using Microsoft.EntityFrameworkCore;
+using JopApp.Service.Services;
+using JopApp.Service.ServiceInterface;
+
 namespace JobAPP.API
 {
     public class Program
@@ -13,6 +19,23 @@ namespace JobAPP.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            //register dbcontext
+            builder.Services.AddDbContext<JobAppContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("cs")));
+
+            //register unitofwork
+            builder.Services.AddScoped<IUnitOfWork,IUnitOfWork>();
+            //register services
+            builder.Services.AddScoped<IUserProfileService, IUserProfileService>();
+            builder.Services.AddScoped<IResumeService, ResumeService>();
+            builder.Services.AddScoped<IEducationService, EducationService>();
+            builder.Services.AddScoped<IExperienceService, ExperienceService>();
+            builder.Services.AddScoped<ICertificateService, CertificatesService>();
+            builder.Services.AddScoped<IProjectService, ProjectsService>();
+            builder.Services.AddScoped<ILanguageService, LanguagesService>();
+            builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+
+            builder.Services.AddControllers();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
