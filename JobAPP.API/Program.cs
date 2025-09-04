@@ -4,6 +4,7 @@ using JopApp.Infrastructure.DBContext;
 using Microsoft.EntityFrameworkCore;
 using JopApp.Service.Services;
 using JopApp.Service.ServiceInterface;
+using JopApp.Infrastructure.Repositories;
 
 namespace JobAPP.API
 {
@@ -24,9 +25,9 @@ namespace JobAPP.API
             options.UseSqlServer(builder.Configuration.GetConnectionString("cs")));
 
             //register unitofwork
-            builder.Services.AddScoped<IUnitOfWork,IUnitOfWork>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             //register services
-            builder.Services.AddScoped<IUserProfileService, IUserProfileService>();
+            builder.Services.AddScoped<IUserProfileService, UserProfileService>();
             builder.Services.AddScoped<IResumeService, ResumeService>();
             builder.Services.AddScoped<IEducationService, EducationService>();
             builder.Services.AddScoped<IExperienceService, ExperienceService>();
