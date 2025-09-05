@@ -74,7 +74,7 @@ namespace JopApp.Infrastructure.DBContext
                 .HasForeignKey(l=>l.UserProfileId)
                 .IsRequired();
 
-            //base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(modelBuilder);
         }
 
     }

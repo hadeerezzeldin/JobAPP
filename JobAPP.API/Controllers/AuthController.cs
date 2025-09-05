@@ -18,7 +18,7 @@ namespace JobAPP.API.Controllers
         }
 
         //register
-        [HttpPost]
+        [HttpPost("Register")]
         public async  Task<IActionResult> Register(RegisterDto registerDto)
         {
             if(!ModelState.IsValid)
@@ -28,20 +28,18 @@ namespace JobAPP.API.Controllers
             ApplicationUser user = new ApplicationUser()
             {
                 UserName = registerDto.UserName,
-                Email = registerDto.Email,
-                PasswordHash = registerDto.Password,
+                Email = registerDto.Email
             };
+
               IdentityResult result= await userManager.CreateAsync(user, registerDto.Password);
+
             if (!result.Succeeded)
-            
                 return BadRequest("Invalid Email Or Password");
-            
-                
                 return Ok("Register Done Succesfully");
             
         }
 
-        [HttpPost]  
+        [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
             if (!ModelState.IsValid)
@@ -57,13 +55,14 @@ namespace JobAPP.API.Controllers
                 }
                 bool found = await userManager.CheckPasswordAsync(user, loginDto.Password);
                 if (!found)
-                    return BadRequest("Invalid Email Or Password");
+                    return BadRequest("InCorrect Password");
 
                 //else
                 //generate token
+
                 return Ok("Login Successfully");
 
-               }
+            }
         }
 
     }

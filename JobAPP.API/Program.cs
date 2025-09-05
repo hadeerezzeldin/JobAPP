@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using JopApp.Service.Services;
 using JopApp.Service.ServiceInterface;
 using JopApp.Infrastructure.Repositories;
+using JopApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace JobAPP.API
 {
@@ -23,6 +25,11 @@ namespace JobAPP.API
             //register dbcontext
             builder.Services.AddDbContext<JobAppContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("cs")));
+
+            //register auth service
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<JobAppContext>();
+
 
             //register unitofwork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -43,7 +50,7 @@ namespace JobAPP.API
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
-                app.UseSwaggerUI(op => op.SwaggerEndpoint("/openai/v1.json", "v1"));
+                app.UseSwaggerUI(op => op.SwaggerEndpoint("/openapi/v1.json", "v1"));
             }
 
             app.UseHttpsRedirection();
