@@ -1,8 +1,12 @@
-﻿using JopApp.Domain.Entities;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using JopApp.Domain.Entities;
 using JopApp.Service.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 
 namespace JobAPP.API.Controllers
 {
@@ -11,10 +15,12 @@ namespace JobAPP.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> userManager;
+        private readonly IConfiguration config;
 
-        public AuthController(UserManager<ApplicationUser> userManager)
+        public AuthController(UserManager<ApplicationUser> userManager, IConfiguration config)
         {
             this.userManager = userManager;
+            this.config = config;
         }
 
         //register
@@ -51,16 +57,46 @@ namespace JobAPP.API.Controllers
                 ApplicationUser user = await userManager.FindByEmailAsync(loginDto.Email);
                 if (user == null)
                 {
-                    return BadRequest("Invalid Email or Password");
+                    return BadRequest("Invalid Email");
                 }
                 bool found = await userManager.CheckPasswordAsync(user, loginDto.Password);
                 if (!found)
                     return BadRequest("InCorrect Password");
 
                 //else
-                //generate token
+                //design token
+                //claims
+                var UserClaims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier,user.Id),
+                    new Claim(ClaimTypes.NameIdentifier,user.UserName),
+                    new Claim(ClaimTypes.Email,user.Email),
+                    new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
+                };
+                var roles = await userManager.GetRolesAsync(user);
+                foreach(var role in roles)
+                {
+                    UserClaims.Add(new Claim(ClaimTypes.Role, role));
+                }
+                  //sigining credentials         
+                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["JWT:SecretKey"]));
+               
+                var siginingInCredential = new SigningCredentials(key,SecurityAlgorithms.HmacSha256);
 
-                return Ok("Login Successfully");
+                //generate token
+                var myToken = new JwtSecurityToken(
+                    issuer: config["JWT:Issure"],
+                    audience: config["JWT:Audience"],
+                    expires: DateTime.Now.AddDays(1),
+                    claims: UserClaims,
+                    signingCredentials: siginingInCredential
+                );
+
+                return Ok(new
+                {
+                    token= new JwtSecurityTokenHandler().WriteToken(myToken),
+                    expiration = DateTime.Now.AddDays(1)    
+                });
 
             }
         }

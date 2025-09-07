@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JopApp.Service.DTOs
 {
-    public class RegisterDto
+    public record RegisterDto
     {
         public string UserName { get; set; }
         public string Email { get; set; }
