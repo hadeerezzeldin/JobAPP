@@ -4,11 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace JopApp.Infrastructure.DBContext
 {
-    public class JobAppContext :DbContext
+    public class JobAppContext : IdentityDbContext<ApplicationUser>
     {
         public JobAppContext() : base()
         {
@@ -73,7 +74,7 @@ namespace JopApp.Infrastructure.DBContext
                 .HasForeignKey(l=>l.UserProfileId)
                 .IsRequired();
 
-            //base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(modelBuilder);
         }
 
     }
