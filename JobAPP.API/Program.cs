@@ -67,6 +67,7 @@ namespace JobAPP.API
             builder.Services.AddScoped<IProjectService, ProjectsService>();
             builder.Services.AddScoped<ILanguageService, LanguagesService>();
             builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+            //builder.Services.AddScoped<ISkillService, SkillsService>();
 
             builder.Services.AddControllers();
             var app = builder.Build();
