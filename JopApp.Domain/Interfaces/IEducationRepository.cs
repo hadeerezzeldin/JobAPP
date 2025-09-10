@@ -9,5 +9,6 @@ namespace JopApp.Domain.Interfaces
 {
     public  interface IEducationRepository : IGenericRepository<Education>
     {
+
     }
 }
