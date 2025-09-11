@@ -49,10 +49,7 @@ namespace JopApp.Infrastructure.Repositories
             context.Set<T>().Remove(entity);
      
         }
-        public async Task SaveChangesAsync()
-        {
-            context.SaveChangesAsync();
-        }
+       
 
     }
 }
