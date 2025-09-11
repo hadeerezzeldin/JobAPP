@@ -116,7 +116,7 @@ namespace JopApp.Service.Services
 
         }
 
-        public Task UpdateEducationAsync(int id, UpdateEductionDto edto)
+        public async Task UpdateEducationAsync(int id, UpdateEductionDto edto)
         {
             try
             {
@@ -134,7 +134,8 @@ namespace JopApp.Service.Services
                     StartDate = edto.StartDate,
                     EndDate = edto.EndDate,
                 };
-                return work.Education.UpdateAsync(updatedEducation);
+               await  work.Education.UpdateAsync(updatedEducation);
+                await work.SaveAsync();
             }
             catch (Exception ex)
             {

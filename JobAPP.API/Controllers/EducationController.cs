@@ -44,7 +44,7 @@ namespace JobAPP.API.Controllers
             await service.AddEducationAsync(edto);
             return Ok(edto);
         }
-        [HttpPost("Update{id}")]
+        [HttpPut("Update{id}")]
         public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto udto)
         {
             if (udto == null)
