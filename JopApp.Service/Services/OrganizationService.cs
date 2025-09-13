@@ -68,23 +68,23 @@ namespace JopApp.Service.Services
             await work.SaveAsync();
         }
 
-        public async Task AddOrganization(AddOrganizationDto dto)
+        public async Task AddOrganization(AddOrganizationDto addOrganizationDto)
         {
-            if (dto == null)
+            if (addOrganizationDto == null)
                 throw new Exception("Organization Not Found");
             Organizations newOrganization = new Organizations()
             {
             
-                Name = dto.Name,
-                Description = dto.Description,
-                StartDate = dto.StartDate,
-                EndDate = dto.EndDate
+                Name = addOrganizationDto.Name,
+                Description = addOrganizationDto.Description,
+                StartDate = addOrganizationDto.StartDate,
+                EndDate = addOrganizationDto.EndDate
             };
                 await work.Organizations.AddAsync(newOrganization);
                 await work.SaveAsync();
         }
 
-        public async Task UpdateOrganization(int id, OrganizationDto org)
+        public async Task UpdateOrganization(int id, OrganizationDto updteRequest)
         {
             var myorg = await GetOrganizationById(id);
             if (myorg == null)
@@ -92,11 +92,11 @@ namespace JopApp.Service.Services
             Organizations updatedOrganization = new Organizations()
             {
                 Id = id,
-                UserProfileId = org.UserProfileId,
-                Name = org.Name,
-                Description = org.Description,
-                StartDate = org.StartDate,
-                EndDate = org.EndDate
+                UserProfileId = updteRequest.UserProfileId,
+                Name = updteRequest.Name,
+                Description = updteRequest.Description,
+                StartDate = updteRequest.StartDate,
+                EndDate = updteRequest.EndDate
             };
             await work.Organizations.UpdateAsync(updatedOrganization);
             await work.SaveAsync();

@@ -41,7 +41,7 @@ namespace JobAPP.API.Controllers
 
             if (!result.Succeeded)
                 return BadRequest("Invalid Email Or Password");
-                return Ok("Register Done Succesfully");
+                return Ok(new { message="Register Done Succesfully" });
             
         }
 

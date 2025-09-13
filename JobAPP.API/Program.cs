@@ -69,6 +69,16 @@ namespace JobAPP.API
             builder.Services.AddScoped<IOrganizationService, OrganizationService>();
             //builder.Services.AddScoped<ISkillService, SkillsService>();
 
+            //allow cors
+            builder.Services.AddCors(op =>
+            {
+                op.AddPolicy("corspolicy", builder =>
+                {
+                    builder.AllowAnyHeader()
+                    .AllowAnyMethod().
+                    AllowAnyOrigin();
+                });
+            });
             builder.Services.AddControllers();
             var app = builder.Build();
 
@@ -89,7 +99,7 @@ namespace JobAPP.API
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
-
+            app.UseCors("corspolicy");
 
             app.MapControllers();
 

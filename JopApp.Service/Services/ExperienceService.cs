@@ -49,29 +49,29 @@ namespace JopApp.Service.Services
                 throw;
             }
         }
-        public async Task AddExperience(AddExperienceDto dto)
+        public async Task AddExperience(AddExperienceDto addExperienceDto)
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(dto.UserProfileId);
+                var user = await work.UserProfile.GetByIdAsync(addExperienceDto.UserProfileId);
                 if (user == null)
                 {
                     throw new KeyNotFoundException("User Should not be null");
                 }
-                if (String.IsNullOrEmpty(dto.UserName) || dto.UserName != user.FirstName)
+                if (String.IsNullOrEmpty(addExperienceDto.UserName) || addExperienceDto.UserName != user.FirstName)
                 {
                     throw new Exception("User profile name does not match the ID");
 
                 }
                 Experience newExperience = new Experience()
                 {
-                    UserProfileId = dto.UserProfileId,
-                    Title = dto.Title,
-                    Description = dto.Description,
-                    CompanyName = dto.CompanyName,
-                    Position = dto.Position,
-                    StartDate = dto.StartDate,
-                    EndDate = dto.EndDate
+                    UserProfileId = addExperienceDto.UserProfileId,
+                    Title = addExperienceDto.Title,
+                    Description = addExperienceDto.Description,
+                    CompanyName = addExperienceDto.CompanyName,
+                    Position = addExperienceDto.Position,
+                    StartDate = addExperienceDto.StartDate,
+                    EndDate = addExperienceDto.EndDate
 
                 };
                 await work.Experience.AddAsync(newExperience);
@@ -135,7 +135,7 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task Update(int id,UpdateExperienceDto udto)
+        public async Task Update(int id,UpdateExperienceDto updateRequest)
         {
             try
             {
@@ -146,12 +146,12 @@ namespace JopApp.Service.Services
                 }
                 Experience updatedExperience = new Experience()
                 {
-                    UserProfileId = udto.UserProfileId,
-                    CompanyName = udto.CompanyName,
-                    Title = udto.Title,
-                    Position = udto.Position,
-                    StartDate = udto.StartDate,
-                    EndDate = udto.EndDate,
+                    UserProfileId = updateRequest.UserProfileId,
+                    CompanyName = updateRequest.CompanyName,
+                    Title = updateRequest.Title,
+                    Position = updateRequest.Position,
+                    StartDate = updateRequest.StartDate,
+                    EndDate = updateRequest.EndDate,
 
                 };
                 await work.Experience.UpdateAsync(updatedExperience);

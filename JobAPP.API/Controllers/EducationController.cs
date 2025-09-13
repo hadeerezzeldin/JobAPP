@@ -1,5 +1,6 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace JobAPP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class EducationController : ControllerBase
     {
         private readonly IEducationService service;
@@ -17,7 +19,7 @@ namespace JobAPP.API.Controllers
         }
 
 
-        [HttpGet("Get All Education")]
+        [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
             var result = await service.GetAllEducationsAsync();
@@ -27,7 +29,7 @@ namespace JobAPP.API.Controllers
 
         }
 
-        [HttpGet("Get Education By Id{id}")]
+        [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await service.GetById(id);
@@ -36,7 +38,7 @@ namespace JobAPP.API.Controllers
                 return Ok(result);
         }
 
-        [HttpPost("Add Education")]
+        [HttpPost("Add")]
         public async Task<IActionResult> AddEducation(AddEductionDto edto)
         {
             if (edto == null)
@@ -44,7 +46,7 @@ namespace JobAPP.API.Controllers
             await service.AddEducationAsync(edto);
             return Ok(edto);
         }
-        [HttpPut("Update{id}")]
+        [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto udto)
         {
             if (udto == null)
@@ -52,7 +54,7 @@ namespace JobAPP.API.Controllers
             await service.UpdateEducationAsync(id, udto);
             return Ok(udto);
         }
-        [HttpGet("Delete{id}")]
+        [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await service.DeleteEducationAsync(id);

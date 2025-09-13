@@ -55,28 +55,28 @@ namespace JopApp.Service.Services
         }
 
 
-        public async Task AddEducationAsync(AddEductionDto edto)
+        public async Task AddEducationAsync(AddEductionDto addEductionDto)
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(edto.UserProfileId);
+                var user = await work.UserProfile.GetByIdAsync(addEductionDto.UserProfileId);
                 if(user == null)
-                    throw new KeyNotFoundException($"UserProfile with Id {edto.UserProfileId} not found.");
+                    throw new KeyNotFoundException($"UserProfile with Id {addEductionDto.UserProfileId} not found.");
 
-                if (String.IsNullOrEmpty(edto.UserProfileName) || user.FirstName != edto.UserProfileName)
+                if (String.IsNullOrEmpty(addEductionDto.UserProfileName) || user.FirstName != addEductionDto.UserProfileName)
                 {
                     throw new Exception("User profile name does not match the ID");
 
                 }
                 Education newEducation = new Education()
                 {
-                    UserProfileId = edto.UserProfileId,
-                    SchoolName = edto.SchoolName,
-                    FieldOfStudy = edto.FieldOfStudy,
-                    Degree = edto.Degree,
-                    Description = edto.Description,
-                    StartDate = edto.StartDate,
-                    EndDate = edto.EndDate,
+                    UserProfileId = addEductionDto.UserProfileId,
+                    SchoolName = addEductionDto.SchoolName,
+                    FieldOfStudy = addEductionDto.FieldOfStudy,
+                    Degree = addEductionDto.Degree,
+                    Description = addEductionDto.Description,
+                    StartDate = addEductionDto.StartDate,
+                    EndDate = addEductionDto.EndDate,
 
                 };
                     await  work.Education.AddAsync(newEducation);
@@ -116,7 +116,7 @@ namespace JopApp.Service.Services
 
         }
 
-        public async Task UpdateEducationAsync(int id, UpdateEductionDto edto)
+        public async Task UpdateEducationAsync(int id, UpdateEductionDto updateRequest)
         {
             try
             {
@@ -125,14 +125,14 @@ namespace JopApp.Service.Services
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
                 Education updatedEducation = new Education()
                 {
-                    Id = edto.Id,
-                    UserProfileId = edto.UserProfileId,
-                    SchoolName = edto.SchoolName,
-                    FieldOfStudy = edto.FieldOfStudy,
-                    Degree = edto.Degree,
-                    Description = edto.Description,
-                    StartDate = edto.StartDate,
-                    EndDate = edto.EndDate,
+                    Id = updateRequest.Id,
+                    UserProfileId = updateRequest.UserProfileId,
+                    SchoolName = updateRequest.SchoolName,
+                    FieldOfStudy = updateRequest.FieldOfStudy,
+                    Degree = updateRequest.Degree,
+                    Description = updateRequest.Description,
+                    StartDate = updateRequest.StartDate,
+                    EndDate = updateRequest.EndDate,
                 };
                await  work.Education.UpdateAsync(updatedEducation);
                 await work.SaveAsync();
