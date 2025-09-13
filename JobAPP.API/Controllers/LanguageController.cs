@@ -15,7 +15,7 @@ namespace JobAPP.API.Controllers
         {
             this.service = service;
         }
-        [HttpGet("Get All Languages")]
+        [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
             var result = await service.GetAll();
@@ -24,7 +24,7 @@ namespace JobAPP.API.Controllers
                 return Ok(result);
         }
 
-        [HttpDelete("Get Language By Id{id}")]
+        [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetLanguageById(int id)
         {
             var result = await service.GetLanguageById(id);
@@ -33,7 +33,7 @@ namespace JobAPP.API.Controllers
                return Ok(result);
         }
 
-        [HttpPost("Add Language")]
+        [HttpPost("Add")]
         public async Task<IActionResult> AddLanguage([FromBody] AddLanguageDto ldto)
         {
             await service.AddLanguage(ldto);
@@ -41,7 +41,7 @@ namespace JobAPP.API.Controllers
              return BadRequest("Invalid Language Data");
              return Ok("Language Added Successfully");
         }
-        [HttpPut("Update Language{id}")]
+        [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateLanguage(int id, [FromBody] LanguageDto lang)
         {
             var existingLanguage = await service.GetLanguageById(id);
@@ -51,7 +51,7 @@ namespace JobAPP.API.Controllers
             return Ok("Language Updated Successfully");
         }
 
-        [HttpDelete("Delete Language{id}")]
+        [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> DeleteLanguage(int id)
         {
             await service.Delete(id);

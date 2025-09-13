@@ -50,19 +50,19 @@ namespace JopApp.Service.Services
            
         }
 
-        public async Task AddLanguage(AddLanguageDto ldto)
+        public async Task AddLanguage(AddLanguageDto addLanguageDto)
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(ldto.UserProfileId);
+                var user = await work.UserProfile.GetByIdAsync(addLanguageDto.UserProfileId);
                 if (user == null) 
                     throw new KeyNotFoundException("This user is not found");
 
                 Languages newLanguage = new Languages()
                 {
-                    UserProfileId = ldto.UserProfileId,
-                    Name = ldto.Name,
-                    ProficiencyLevel= ldto.ProficiencyLevel,
+                    UserProfileId = addLanguageDto.UserProfileId,
+                    Name = addLanguageDto.Name,
+                    ProficiencyLevel= addLanguageDto.ProficiencyLevel,
 
                 };
                 await work.Languages.AddAsync(newLanguage);
@@ -110,19 +110,19 @@ namespace JopApp.Service.Services
 
         }
 
-        public async Task Update(int id,LanguageDto lang)
+        public async Task Update(int id,LanguageDto updateRequest)
         {
             try
             {
                 await GetLanguageById(id);
-                if (lang == null)
+                if (updateRequest == null)
                     return;
                 Languages updtedLAnguage = new Languages()
                 {
-                    Id = lang.Id,
+                    Id = updateRequest.Id,
 
-                    Name = lang.Name,
-                    ProficiencyLevel = lang.ProficiencyLevel,
+                    Name = updateRequest.Name,
+                    ProficiencyLevel = updateRequest.ProficiencyLevel,
                 };
                 await work.Languages.UpdateAsync(updtedLAnguage);
                 await work.SaveAsync();

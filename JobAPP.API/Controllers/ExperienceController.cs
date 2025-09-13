@@ -1,5 +1,6 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace JobAPP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ExperienceController : ControllerBase
     {
         private readonly IExperienceService service;
@@ -15,7 +17,7 @@ namespace JobAPP.API.Controllers
         {
             this.service = service;
         }
-        [HttpGet("Get All Experience")]
+        [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
             var result = await service.GetAll();
@@ -24,7 +26,7 @@ namespace JobAPP.API.Controllers
                  return Ok(result);
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var experience =await service.GetById(id);
@@ -32,7 +34,7 @@ namespace JobAPP.API.Controllers
             return Ok(experience);
 
         }
-        [HttpPost]
+        [HttpPost("Add")]
         public async Task<IActionResult> AddExperience(AddExperienceDto dto)
         {
             if (dto == null)
@@ -40,7 +42,7 @@ namespace JobAPP.API.Controllers
             await service.AddExperience(dto);
             return Ok(dto);
         }
-        [HttpPut("{id}")]
+        [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateExperience(int id, UpdateExperienceDto udto)
         {
             if (udto == null)
@@ -48,7 +50,7 @@ namespace JobAPP.API.Controllers
             await service.Update(id,udto);
             return Ok(udto);
         }
-        [HttpDelete("{id}")]
+        [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await service.DeleteExperience(id);

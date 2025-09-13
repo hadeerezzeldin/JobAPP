@@ -1,6 +1,7 @@
 ﻿
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace JobAPP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class OrganizationController : ControllerBase
     {
         private readonly IOrganizationService service;
@@ -16,7 +18,7 @@ namespace JobAPP.API.Controllers
         {
             this.service = service;
         }
-        [HttpGet("Get All Organizations")]
+        [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
             var result = await service.GetAll();
@@ -24,7 +26,7 @@ namespace JobAPP.API.Controllers
                 return NotFound("There is No Organization");
             return Ok(result);
         }
-        [HttpGet("Get Organization By Id{id}")]
+        [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await service.GetOrganizationById(id);
@@ -32,13 +34,8 @@ namespace JobAPP.API.Controllers
                 return NotFound($"There is No Organization with Id={id}");
             return Ok(result);
         }
-        [HttpDelete("Delete Organization{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await service.DeleteOrganization(id);
-            return Ok(new { message = "Deleted Success" });
-        }
-        [HttpPost("Add Organization")]
+      
+        [HttpPost("Add")]
         public async Task<IActionResult> AddOrganization(AddOrganizationDto odto)
         {
             if (odto == null)
@@ -46,13 +43,19 @@ namespace JobAPP.API.Controllers
             await service.AddOrganization(odto);
             return Ok(odto);
         }
-        [HttpPut("Update{id}")]
+        [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateOrganization(int id, OrganizationDto uodto)
         {
             if (uodto == null)
                 return BadRequest("Uupdated Dto should not be Null");
             await service.UpdateOrganization(id, uodto);
             return Ok(uodto);
+        }
+        [HttpDelete("Delete/{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await service.DeleteOrganization(id);
+            return Ok(new { message = "Deleted Success" });
         }
     }
 }
