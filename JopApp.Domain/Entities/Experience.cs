@@ -15,7 +15,7 @@ namespace JopApp.Domain.Entities
         public int UserProfileId { get; set; }
         [ForeignKey("UserProfileId ")]
         public virtual UserProfile UserProfile { get; set; }
-        public int Title { get; set; }
+        public string Title { get; set; }
         public string? Description { get; set; }
         public string CompanyName { get; set; }
         public string Position { get; set; }

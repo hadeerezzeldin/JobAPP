@@ -34,20 +34,20 @@ namespace JobAPP.API.Controllers
         }
 
         [HttpPost("Add")]
-        public async Task<IActionResult> AddLanguage([FromBody] AddLanguageDto ldto)
+        public async Task<IActionResult> AddLanguage([FromBody] AddLanguageDto addLanguageDto)
         {
-            await service.AddLanguage(ldto);
-            if (ldto == null)
+            await service.AddLanguage(addLanguageDto);
+            if (addLanguageDto == null)
              return BadRequest("Invalid Language Data");
              return Ok("Language Added Successfully");
         }
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateLanguage(int id, [FromBody] LanguageDto lang)
+        public async Task<IActionResult> UpdateLanguage(int id, [FromBody] LanguageDto updateLanguageDto)
         {
             var existingLanguage = await service.GetLanguageById(id);
             if (existingLanguage == null)
                 return NotFound("Language Not Found");
-            await service.Update(id, lang);
+            await service.Update(id, updateLanguageDto);
             return Ok("Language Updated Successfully");
         }
 

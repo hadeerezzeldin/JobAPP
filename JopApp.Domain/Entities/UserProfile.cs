@@ -19,9 +19,9 @@ namespace JopApp.Domain.Entities
         public string Address { get; set; }
         public string Phone { get; set; }
         public string Bio { get; set; }
-        public DateTime DateOfBirth { get; set; }
-        public string ProfilePic { get; set; }
-        public string CoverPhoto { get; set; }
+        public DateTime? DateOfBirth { get; set; }
+        public string? ProfilePic { get; set; }
+        public string? CoverPhoto { get; set; }
         public ICollection<Education> Educations { get; set; }
         public ICollection<Experience> Experiences { get; set; }
         public ICollection<Certificates> Certificates { get; set; }

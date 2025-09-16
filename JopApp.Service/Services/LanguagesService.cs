@@ -33,7 +33,6 @@ namespace JopApp.Service.Services
                 return result.Select(l => new LanguageDto
                 {
                     Id = l.Id,
-                    UserProfileId = l.UserProfileId,
                     Name = l.Name,
                     ProficiencyLevel = l.ProficiencyLevel,
 
@@ -54,13 +53,10 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(addLanguageDto.UserProfileId);
-                if (user == null) 
-                    throw new KeyNotFoundException("This user is not found");
+               
 
                 Languages newLanguage = new Languages()
                 {
-                    UserProfileId = addLanguageDto.UserProfileId,
                     Name = addLanguageDto.Name,
                     ProficiencyLevel= addLanguageDto.ProficiencyLevel,
 
@@ -84,7 +80,6 @@ namespace JopApp.Service.Services
                 return null;
             return new LanguageDto()
             {
-                UserProfileId = result.UserProfileId,
                 Name = result.Name,
                 ProficiencyLevel = result.ProficiencyLevel,
             };

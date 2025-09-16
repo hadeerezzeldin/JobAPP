@@ -8,8 +8,7 @@ namespace JopApp.Service.DTOs
 {
    public record AddEductionDto
     {
-        public int UserProfileId { get; set; }
-        public string UserProfileName { get; set; }
+    
         public string SchoolName { get; set; }
         public string FieldOfStudy { get; set; }
         public string Degree { get; set; }

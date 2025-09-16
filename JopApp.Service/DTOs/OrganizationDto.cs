@@ -11,9 +11,6 @@ namespace JopApp.Service.DTOs
     public record OrganizationDto
     {
         public int Id { get; set; }
-
-        public int UserProfileId { get; set; }
-     
         public string Name { get; set; }
         public string? Description { get; set; }
         public DateTime StartDate { get; set; }

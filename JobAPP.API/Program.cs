@@ -12,6 +12,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Threading.Tasks;
 using JopApp.Infrastructure.DataSeed;
+using JopApp.Infrastructure.Helper;
+
 
 namespace JobAPP.API
 {
@@ -67,7 +69,7 @@ namespace JobAPP.API
             builder.Services.AddScoped<IProjectService, ProjectsService>();
             builder.Services.AddScoped<ILanguageService, LanguagesService>();
             builder.Services.AddScoped<IOrganizationService, OrganizationService>();
-            //builder.Services.AddScoped<ISkillService, SkillsService>();
+           builder.Services.AddScoped<IFileSystem,FileSystemStorage>();
 
             //allow cors
             builder.Services.AddCors(op =>
@@ -99,6 +101,7 @@ namespace JobAPP.API
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseStaticFiles();
             app.UseCors("corspolicy");
 
             app.MapControllers();

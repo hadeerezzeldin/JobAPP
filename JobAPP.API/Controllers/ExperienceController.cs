@@ -35,20 +35,20 @@ namespace JobAPP.API.Controllers
 
         }
         [HttpPost("Add")]
-        public async Task<IActionResult> AddExperience(AddExperienceDto dto)
+        public async Task<IActionResult> AddExperience(AddExperienceDto addExperienceDto)
         {
-            if (dto == null)
+            if (addExperienceDto == null)
                 return BadRequest("Experience data is null");
-            await service.AddExperience(dto);
-            return Ok(dto);
+            await service.AddExperience(addExperienceDto);
+            return Ok(addExperienceDto);
         }
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateExperience(int id, UpdateExperienceDto udto)
+        public async Task<IActionResult> UpdateExperience(int id, UpdateExperienceDto updateExperienceDto)
         {
-            if (udto == null)
+            if (updateExperienceDto == null)
                 return BadRequest("Uupdated Dto should not be Null");
-            await service.Update(id,udto);
-            return Ok(udto);
+            await service.Update(id, updateExperienceDto);
+            return Ok(updateExperienceDto);
         }
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)

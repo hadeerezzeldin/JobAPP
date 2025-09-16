@@ -12,7 +12,7 @@ namespace JopApp.Infrastructure.Repositories
     public class UnitOfWork : IUnitOfWork
     {
         private readonly JobAppContext context;
-        private  IGenericRepository<UserProfile> userProfileRepository;
+        private  IUserProfileRepository userProfileRepository;
         private  IGenericRepository<Resume> resumeRepository;
         private  IGenericRepository<Experience> experienceRepository;
         private  IGenericRepository<Education> educationRepository;
@@ -25,7 +25,7 @@ namespace JopApp.Infrastructure.Repositories
         {
             this.context = context;
         }
-        public IGenericRepository<UserProfile> UserProfile => userProfileRepository??= new GenericRepository<UserProfile>(context);
+        public IUserProfileRepository UserProfile => userProfileRepository??= new UserProfileRepository(context);
 
         public IGenericRepository<Resume> Resume => resumeRepository??= new GenericRepository<Resume>(context);
 

@@ -39,20 +39,20 @@ namespace JobAPP.API.Controllers
         }
 
         [HttpPost("Add")]
-        public async Task<IActionResult> AddEducation(AddEductionDto edto)
+        public async Task<IActionResult> AddEducation(AddEductionDto addEductionDto)
         {
-            if (edto == null)
+            if (addEductionDto == null)
                 return BadRequest("Education data is null");
-            await service.AddEducationAsync(edto);
-            return Ok(edto);
+            await service.AddEducationAsync(addEductionDto);
+            return Ok(addEductionDto);
         }
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto udto)
+        public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto updateEductionDto)
         {
-            if (udto == null)
+            if (updateEductionDto == null)
                 return BadRequest("Uupdated Dto should not be Null");
-            await service.UpdateEducationAsync(id, udto);
-            return Ok(udto);
+            await service.UpdateEducationAsync(id, updateEductionDto);
+            return Ok(updateEductionDto);
         }
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)

@@ -9,7 +9,7 @@ namespace JopApp.Service.DTOs
     public record EducationDto
     {
         public int Id { get; set; }
-        public int UserProfileId { get; set; }
+      
         public string SchoolName { get; set; }
         public string FieldOfStudy { get; set; }
         public string Degree { get; set; }

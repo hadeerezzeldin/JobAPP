@@ -9,7 +9,7 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IUnitOfWork : IDisposable
     {
-        IGenericRepository<UserProfile> UserProfile {  get; }
+        IUserProfileRepository UserProfile {  get; }
         IGenericRepository<Resume> Resume { get; }
         IGenericRepository<Education> Education { get; }
         IGenericRepository<Experience> Experience { get; }
