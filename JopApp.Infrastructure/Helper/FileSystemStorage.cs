@@ -24,7 +24,7 @@ namespace JopApp.Infrastructure.Helper
            if(file ==null || file.Length ==0) throw new ArgumentException("File is empty");
             if (file.Length > maxFileSize) throw new ArgumentException("File size exceeds the maximum limit of 5MB");
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();  
-            if(!String.IsNullOrEmpty(ext) || !allowedExt.Contains(ext))
+            if(!allowedExt.Contains(ext))
                 throw new InvalidOperationException("Invalid file type. Only .jpg, .jpeg, .png files are allowed.");
             if(!string.IsNullOrEmpty(file.ContentType)&&!file.ContentType.StartsWith("image/"))
                 throw new InvalidOperationException("Invalid file type. Only image files are allowed.");
@@ -33,7 +33,7 @@ namespace JopApp.Infrastructure.Helper
             var uploadsFolder = Path.Combine(webRoot, FolderName);
             if (!Directory.Exists(uploadsFolder))
                 Directory.CreateDirectory(uploadsFolder);
-            var fileName = $"Guid.NewGuid(){ext}";
+            var fileName = $"{Guid.NewGuid()}{ext}";
             var filePath = Path.Combine(uploadsFolder, fileName);
 
             using var stream = new FileStream (filePath, FileMode.Create);

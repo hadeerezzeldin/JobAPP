@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using JopApp.Domain.Entities;
+using JopApp.Infrastructure.Helper;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JopApp.Service.DTOs
 {
@@ -19,12 +22,20 @@ namespace JopApp.Service.DTOs
         public DateTime DateOfBirth { get; set; }
         public string? ProfilePic { get; set; }
         public string? CoverPhoto { get; set; }
-        public List<AddEductionDto> Educations { get; set; }
-        public List<AddExperienceDto>? Experiences { get; set; }
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddEductionDto>))]
+        public List<AddEductionDto> Education { get; set; }
+
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddExperienceDto>))]
+        public List<AddExperienceDto>? Experience { get; set; }
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddCertificatesDto>))]
         public List<AddCertificatesDto>? Certificates { get; set; }
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddProjectsDto>))]    
         public List<AddProjectsDto>? Projects { get; set; }
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddOrganizationDto>))]
         public List<AddOrganizationDto>? Organizations { get; set; }
+        [ModelBinder(BinderType = typeof(JsonFormDataBinder<AddLanguageDto>))]
         public List<AddLanguageDto>? Languages { get; set; }
+        [ModelBinder(typeof(JsonFormDataBinder<AddResumeDto>))]
         public List<AddResumeDto>? Resumes { get; set; }
     }
 }

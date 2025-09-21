@@ -16,6 +16,19 @@ namespace JobAPP.API.Controllers
             this.service = service;
         }
 
+
+        [HttpGet("AllUsers")]
+
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await service.GetAllUsers();
+            if(users == null || users.Count == 0)
+                return NotFound();
+            return Ok(users);
+        }
+
+
+
         [HttpGet("ById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -26,12 +39,19 @@ namespace JobAPP.API.Controllers
         }
 
         [HttpPost("Add")]
-        public async Task<IActionResult> AddUser([FromForm] AddUserProfileDto addUserProfileDto, IFormFile profilePic, IFormFile coverPhoto)
+        public async Task<IActionResult> AddUser([FromForm] AddUserProfileDto addUserProfileDto, IFormFile? profilePic, IFormFile? coverPhoto)
         {
-            await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
-            return Ok(addUserProfileDto);
+           var user= await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
+            return Ok(user);
         }
         [HttpDelete("Delete/{id}")]
+
+
+        //[HttpPut("Update/{id}")]
+        //public async Task<IActionResult> Update()
+        //{
+
+        //}
         public async Task<IActionResult>DeleteUser(int id)
         {
             await service.DeleteUser(id);

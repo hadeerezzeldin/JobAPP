@@ -37,7 +37,7 @@ namespace JopApp.Infrastructure.Repositories
 
         public async Task<UserProfile> GetUserProfileByIdAsync(int id)
         {
-            return await context.UserProfile?.Include(u=>u.Educations)
+            return await context.UserProfile.Include(u=>u.Educations)
                 ?.Include(u=>u.Experiences)
                 ?.Include(u=>u.Certificates)
                 ?.Include(u => u.Projects)
@@ -46,5 +46,7 @@ namespace JopApp.Infrastructure.Repositories
                 ?.Include(u => u.Resumes)
                 ?.FirstOrDefaultAsync(u=>u.Id == id);
         }
+
+        
     }
 }

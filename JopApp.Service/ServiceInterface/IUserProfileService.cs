@@ -13,7 +13,7 @@ namespace JopApp.Service.ServiceInterface
         Task<List<UserProfileDto>> GetAllUsers();
         Task<UserProfileDto> GetUSerById(int id);
         Task<UserProfileDto> AddUser(AddUserProfileDto addUserProfileDto, IFormFile profilePhoto, IFormFile coverPhoto);
-
+        //Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto, IFormFile? profilePhoto, IFormFile? coverPhoto);
         Task DeleteUser(int id);
 
     }
