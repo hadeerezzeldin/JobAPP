@@ -11,7 +11,7 @@ namespace JopApp.Service.DTOs
     public record LanguageDto
     {
         public int Id { get; set; }
-        public int? UserProfileId { get; set; }
+     
         public string Name { get; set; }
         public string? ProficiencyLevel { get; set; }
     }

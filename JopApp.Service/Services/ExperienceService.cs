@@ -34,7 +34,6 @@ namespace JopApp.Service.Services
                 return data.Select(e => new ExperienceDto
                 {
                     Id = e.Id,
-                    UserProfileId = e.UserProfileId,
                     Title = e.Title,
                     Description = e.Description,
                     CompanyName = e.CompanyName,
@@ -53,19 +52,9 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(addExperienceDto.UserProfileId);
-                if (user == null)
-                {
-                    throw new KeyNotFoundException("User Should not be null");
-                }
-                if (String.IsNullOrEmpty(addExperienceDto.UserName) || addExperienceDto.UserName != user.FirstName)
-                {
-                    throw new Exception("User profile name does not match the ID");
-
-                }
+             
                 Experience newExperience = new Experience()
                 {
-                    UserProfileId = addExperienceDto.UserProfileId,
                     Title = addExperienceDto.Title,
                     Description = addExperienceDto.Description,
                     CompanyName = addExperienceDto.CompanyName,
@@ -99,7 +88,6 @@ namespace JopApp.Service.Services
                 {
                     return new ExperienceDto()
                     {
-                        UserProfileId = experience.UserProfileId,
                         Title = experience.Title,
                         CompanyName =experience.CompanyName,
                         Position = experience.Position,
@@ -146,7 +134,6 @@ namespace JopApp.Service.Services
                 }
                 Experience updatedExperience = new Experience()
                 {
-                    UserProfileId = updateRequest.UserProfileId,
                     CompanyName = updateRequest.CompanyName,
                     Title = updateRequest.Title,
                     Position = updateRequest.Position,

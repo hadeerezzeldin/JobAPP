@@ -31,7 +31,6 @@ namespace JopApp.Service.Services
                 return result.Select(o => new OrganizationDto
                 {
                     Id = o.Id,
-                    UserProfileId = o.UserProfileId,
                     Name = o.Name,
                     Description = o.Description,
                     StartDate = o.StartDate,
@@ -52,7 +51,6 @@ namespace JopApp.Service.Services
             return new OrganizationDto()
             {
                 Id = data.Id,
-                UserProfileId = data.UserProfileId,
                 Name = data.Name,
                 Description = data.Description,
                 StartDate = data.StartDate,
@@ -92,7 +90,6 @@ namespace JopApp.Service.Services
             Organizations updatedOrganization = new Organizations()
             {
                 Id = id,
-                UserProfileId = updteRequest.UserProfileId,
                 Name = updteRequest.Name,
                 Description = updteRequest.Description,
                 StartDate = updteRequest.StartDate,

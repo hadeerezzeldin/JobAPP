@@ -36,20 +36,20 @@ namespace JobAPP.API.Controllers
         }
       
         [HttpPost("Add")]
-        public async Task<IActionResult> AddOrganization(AddOrganizationDto odto)
+        public async Task<IActionResult> AddOrganization(AddOrganizationDto addOrganizationDto)
         {
-            if (odto == null)
+            if (addOrganizationDto == null)
                 return BadRequest("Organization data is null");
-            await service.AddOrganization(odto);
-            return Ok(odto);
+            await service.AddOrganization(addOrganizationDto);
+            return Ok(addOrganizationDto);
         }
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateOrganization(int id, OrganizationDto uodto)
+        public async Task<IActionResult> UpdateOrganization(int id, OrganizationDto updateOrganizationDto)
         {
-            if (uodto == null)
+            if (updateOrganizationDto == null)
                 return BadRequest("Uupdated Dto should not be Null");
-            await service.UpdateOrganization(id, uodto);
-            return Ok(uodto);
+            await service.UpdateOrganization(id, updateOrganizationDto);
+            return Ok(updateOrganizationDto);
         }
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)

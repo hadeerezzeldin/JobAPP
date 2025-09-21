@@ -36,7 +36,7 @@ namespace JopApp.Service.Services
                 return result.Select(e => new EducationDto
                 {
                     Id = e.Id,
-                    UserProfileId = e.UserProfileId,
+            
                     SchoolName = e.SchoolName,
                     FieldOfStudy = e.FieldOfStudy,
                     Degree = e.Degree,
@@ -59,18 +59,10 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var user = await work.UserProfile.GetByIdAsync(addEductionDto.UserProfileId);
-                if(user == null)
-                    throw new KeyNotFoundException($"UserProfile with Id {addEductionDto.UserProfileId} not found.");
-
-                if (String.IsNullOrEmpty(addEductionDto.UserProfileName) || user.FirstName != addEductionDto.UserProfileName)
-                {
-                    throw new Exception("User profile name does not match the ID");
-
-                }
+                
                 Education newEducation = new Education()
                 {
-                    UserProfileId = addEductionDto.UserProfileId,
+                  
                     SchoolName = addEductionDto.SchoolName,
                     FieldOfStudy = addEductionDto.FieldOfStudy,
                     Degree = addEductionDto.Degree,
@@ -99,7 +91,7 @@ namespace JopApp.Service.Services
                 return new EducationDto
                 {
                     Id = result.Id,
-                    UserProfileId = result.UserProfileId,
+                 
                     SchoolName = result.SchoolName,
                     FieldOfStudy = result.FieldOfStudy,
                     Degree = result.Degree,
@@ -126,7 +118,7 @@ namespace JopApp.Service.Services
                 Education updatedEducation = new Education()
                 {
                     Id = updateRequest.Id,
-                    UserProfileId = updateRequest.UserProfileId,
+                 
                     SchoolName = updateRequest.SchoolName,
                     FieldOfStudy = updateRequest.FieldOfStudy,
                     Degree = updateRequest.Degree,

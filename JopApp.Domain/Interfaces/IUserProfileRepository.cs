@@ -9,5 +9,9 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IUserProfileRepository : IGenericRepository<UserProfile>
     {
+        Task<IEnumerable<UserProfile>> GetAllUsersWithDetailsAsync();
+        Task<UserProfile> GetUserProfileByIdAsync(int id);
+   
+
     }
 }

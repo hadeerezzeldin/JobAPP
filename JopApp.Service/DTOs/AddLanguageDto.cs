@@ -8,7 +8,7 @@ namespace JopApp.Service.DTOs
 {
    public record AddLanguageDto
     {
-        public int UserProfileId { get; set; }
+
         public string Name { get; set; }
         public string? ProficiencyLevel { get; set; }
     }
