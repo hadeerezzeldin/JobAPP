@@ -11,6 +11,7 @@ namespace JopApp.Domain.Interfaces
     {
         Task<IEnumerable<UserProfile>> GetAllUsersWithDetailsAsync();
         Task<UserProfile> GetUserProfileByIdAsync(int id);
+        
    
 
     }

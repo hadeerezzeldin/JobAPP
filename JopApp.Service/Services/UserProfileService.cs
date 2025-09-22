@@ -8,6 +8,7 @@ using JopApp.Domain.Interfaces;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Formatters;
 
 namespace JopApp.Service.Services
 {
@@ -358,86 +359,358 @@ namespace JopApp.Service.Services
             await work.SaveAsync();
         }
 
-        //public async Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto, IFormFile? profilePhoto, IFormFile? coverPhoto)
-        //{
-        //    var user = await GetUSerById(id);
-        //    if (user == null) return null;
-        //    user.Id = updateUserProfileDto.Id;
-        //    user.FirstName = updateUserProfileDto.FirstName;
-        //    user.LastName = updateUserProfileDto.LastName;
-        //    user.Title = updateUserProfileDto.Title;
-        //    user.Email = updateUserProfileDto.Email;
-        //    user.Phone = updateUserProfileDto.Phone;
-        //    user.Address = updateUserProfileDto.Address;
-        //    user.Bio = updateUserProfileDto.Bio;
-        //    user.DateOfBirth = updateUserProfileDto.DateOfBirth;
-        //    if (profilePhoto != null)
-        //    {
-        //         await formFile.SaveFilesAsync(profilePhoto);
-        //        user.ProfilePic = profilePhoto.FileName;
-        //    }
-        //    if (coverPhoto != null) { 
-        //        await formFile.SaveFilesAsync(coverPhoto);
-        //        user.CoverPhoto = coverPhoto.FileName;
-        //    }
-        //    user.Education = updateUserProfileDto.Education.Select(e => new EducationDto    
-        //    {
-        //        SchoolName = e.SchoolName,
-        //        FieldOfStudy = e.FieldOfStudy,
-        //        Description = e.Description,
-        //        Degree = e.Degree,
-        //        StartDate = e.StartDate,
-        //        EndDate = e.EndDate
-        //    }).ToList();
 
-        //    user.Experience = updateUserProfileDto.Experience.Select(ex => new ExperienceDto
-        //    {
-        //        CompanyName = ex.CompanyName,
-        //        Title = ex.Title,
-        //        Position = ex.Position,
-        //        Description = ex.Description,
-        //        StartDate = ex.StartDate,
-        //        EndDate = ex.EndDate
-        //    }).ToList();
-        //    user.Certificates = updateUserProfileDto.Certificates.Select(c => new CertificatesDto
-        //    {
-        //        Title = c.Title,
-        //        Description= c.Description,
-        //        CredentialUrl = c.CredentialUrl,
-        //        ExpirationDate =    c.ExpirationDate,
-        //        IssueDate = c.IssueDate
-        //    }).ToList();
-        //    user.Projects = updateUserProfileDto.Projects.Select(p => new ProjectDto
-        //    {
-        //        ProjectURL = p.ProjectURL,
-        //        Description = p.Description,
-        //        Title = p.Title,
-        //        Technologies = p.Technologies,
-        //        StartDate = p.StartDate,
-        //        EndDate = p.EndDate,
-        //    }).ToList();
-        //    user.Organizations = updateUserProfileDto.Organizations.Select(o => new OrganizationDto
-        //    {
-        //        Name = o.Name,
-        //        Description = o.Description,
-        //        StartDate = o.StartDate,
-        //        EndDate = o.EndDate,
-        //    }).ToList();
-        //    user.Languages = updateUserProfileDto.Languages.Select(l => new LanguageDto
-        //    {
-        //        Name = l.Name,
-        //        ProficiencyLevel = l.ProficiencyLevel,
-        //    }).ToList();
-        //    user.Resume = updateUserProfileDto.Resume.Select(r => new ResumesDto
-        //    {
-        //        Url = r.Url,
-        //        UploadedAt = r.UploadedAt
-        //    }).ToList();
+        public async Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto)
+        {
+            var user = await work.UserProfile.GetUserProfileByIdAsync(id);
+            if (user == null) return null;
+          
+            user.FirstName = updateUserProfileDto.FirstName;
+            user.LastName = updateUserProfileDto.LastName;
+            user.Title = updateUserProfileDto.Title;
+            user.Email = updateUserProfileDto.Email;
+            user.Phone = updateUserProfileDto.Phone;
+            user.Address = updateUserProfileDto.Address;
+            user.Bio = updateUserProfileDto.Bio;
+            user.DateOfBirth = updateUserProfileDto.DateOfBirth;
+            if (updateUserProfileDto.ProfilePicFile!= null)
+            {
+               var updatedPath=  await formFile.SaveFilesAsync(updateUserProfileDto.ProfilePicFile);
+                user.ProfilePic = updatedPath;
+            }
+            if (updateUserProfileDto.CoverPhotoFile != null)
+            {
+               var updatedCoverPath = await formFile.SaveFilesAsync(updateUserProfileDto.CoverPhotoFile);
+                user.CoverPhoto = updatedCoverPath;
+            }
 
 
-        //    await work.UserProfile.UpdateAsync(updateUserProfileDto.Id, user);
-        //    await work.SaveAsync();
+            var exisitingExperiences = user.Experiences.ToList();
+            foreach(var dtoExp in updateUserProfileDto.Experience)
+            {
+                var exisitingExp = exisitingExperiences.FirstOrDefault(e => e.Id == dtoExp.Id);
+                if(exisitingExp != null)
+                {
+                    exisitingExp.CompanyName = dtoExp.CompanyName;
+                    exisitingExp.Title = dtoExp.Title;
+                    exisitingExp.Position = dtoExp.Position;
+                    exisitingExp.Description = dtoExp.Description;
+                    exisitingExp.StartDate = dtoExp.StartDate;
+                    exisitingExp.EndDate = dtoExp.EndDate;
+                } else
+                {
+                    user.Experiences.Add(new Experience
+                    {
+                       CompanyName = dtoExp.CompanyName,
+                       Title = dtoExp.Title,
+                        Position = dtoExp.Position,
+                        Description = dtoExp.Description,
+                        StartDate = dtoExp.StartDate,
+                        EndDate = dtoExp.EndDate,
 
-        //}
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingExperiences)
+            {
+                if(!updateUserProfileDto.Experience.Any(e=>e.Id == oldDto.Id))
+                {
+                    user.Experiences.Remove(oldDto);
+                }
+            }
+
+
+
+            var exisitingEducations = user.Educations.ToList();
+
+            foreach (var dtoEdu in updateUserProfileDto.Education)
+            {
+                var exisiting = exisitingEducations.FirstOrDefault(e => e.Id == dtoEdu.Id);
+                if (exisiting != null)
+                {
+                    exisiting.SchoolName = dtoEdu.SchoolName;
+                    exisiting.Degree = dtoEdu.Degree;
+                    exisiting.Description = dtoEdu.Description;
+                    exisiting.StartDate = dtoEdu.StartDate;
+                    exisiting.EndDate = dtoEdu.EndDate;
+                }
+                else
+                {
+                    user.Educations.Add(new Education
+                    {
+                        SchoolName = dtoEdu.SchoolName,
+                        FieldOfStudy = dtoEdu.FieldOfStudy,
+                        Degree = dtoEdu.Degree,
+                        Description = dtoEdu.Description,
+                        StartDate = dtoEdu.StartDate,
+                        EndDate = dtoEdu.EndDate,
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingEducations)
+            {
+                if (!updateUserProfileDto.Education.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Educations.Remove(oldDto);
+                }
+            }
+
+
+            var exisitingCertificates = user.Certificates.ToList();
+
+            foreach (var dtoCer in updateUserProfileDto.Certificates)
+            {
+                var exisiting = exisitingCertificates.FirstOrDefault(e => e.Id == dtoCer.Id);
+                if (exisiting != null)
+                {
+                    exisiting.CredentialUrl = dtoCer.CredentialUrl;
+                    exisiting.Organization = dtoCer.Organization;
+                    exisiting.Title = dtoCer.Title;
+                    exisiting.Description = dtoCer.Description;
+                    exisiting.IssueDate = dtoCer.IssueDate;
+                    exisiting.ExpirationDate = dtoCer.ExpirationDate;
+                }
+                else
+                {
+                    user.Certificates.Add(new Certificates
+                    {
+                       CredentialUrl = dtoCer.CredentialUrl,
+                       Description = dtoCer.Description,
+                       Organization = dtoCer.Organization,
+                        Title = dtoCer.Title,
+                        IssueDate = dtoCer.IssueDate,
+                        ExpirationDate = dtoCer.ExpirationDate,
+
+
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingCertificates)
+            {
+                if (!updateUserProfileDto.Certificates.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Certificates.Remove(oldDto);
+                }
+            }
+
+
+            var exisitingLanguages = user.Languages.ToList();
+
+            foreach (var dtoLan in updateUserProfileDto.Languages)
+            {
+                var exisiting = exisitingLanguages.FirstOrDefault(e => e.Id == dtoLan.Id);
+                if (exisiting != null)
+                {
+                  exisiting.Name = dtoLan.Name;
+                    exisiting.ProficiencyLevel = dtoLan.ProficiencyLevel;
+                }
+                else
+                {
+                    user.Languages.Add(new Languages
+                    {
+                        Name = dtoLan.Name,
+                        ProficiencyLevel = dtoLan.ProficiencyLevel,
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingLanguages)
+            {
+                if (!updateUserProfileDto.Languages.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Languages.Remove(oldDto);
+                }
+            }
+
+
+            var exisitingProjects = user.Projects.ToList();
+
+            foreach (var dtoProj in updateUserProfileDto.Projects)
+            {
+                var exisiting = exisitingProjects.FirstOrDefault(e => e.Id == dtoProj.Id);
+                if (exisiting != null)
+                {
+                 exisiting.ProjectURL = dtoProj.ProjectURL;
+                    exisiting.Technologies= dtoProj.Technologies;
+                    exisiting.Title = dtoProj.Title;
+                    exisiting.Description = dtoProj.Description;
+                    exisiting.StartDate = dtoProj.StartDate;
+                    exisiting.EndDate = dtoProj.EndDate;
+                }
+                else
+                {
+                    user.Projects.Add(new Projects
+                    {
+                       ProjectURL = dtoProj.ProjectURL,
+                        Technologies = dtoProj.Technologies,
+                        Title = dtoProj.Title,
+                        Description = dtoProj.Description,
+                        StartDate = dtoProj.StartDate,
+                        EndDate = dtoProj.EndDate,
+
+
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingProjects)
+            {
+                if (!updateUserProfileDto.Projects.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Projects.Remove(oldDto);
+                }
+            }
+
+
+            var exisitingResumes = user.Resumes.ToList();
+
+            foreach (var dtoProj in updateUserProfileDto.Resume)
+            {
+                var exisiting = exisitingResumes.FirstOrDefault(e => e.Id == dtoProj.Id);
+                if (exisiting != null)
+                {
+                    exisiting.Url = dtoProj.Url;
+                    exisiting.UploadedAt = dtoProj.UploadedAt;
+                }
+                else
+                {
+                    user.Resumes.Add(new Resume
+                    {
+                        Url = dtoProj.Url,
+                        UploadedAt = dtoProj.UploadedAt,
+
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingResumes)
+            {
+                if (!updateUserProfileDto.Resume.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Resumes.Remove(oldDto);
+                }
+            }
+
+
+            var exisitingOrganization = user.Organizations.ToList();
+
+            foreach (var dtoOrg in updateUserProfileDto.Organizations)
+            {
+                var exisiting = exisitingOrganization.FirstOrDefault(e => e.Id == dtoOrg.Id);
+                if (exisiting != null)
+                {
+                  exisiting.StartDate = dtoOrg.StartDate;
+                    exisiting.EndDate = dtoOrg.EndDate;
+                    exisiting.Name = dtoOrg.Name;
+                    exisiting.Description = dtoOrg.Description;
+                }
+                else
+                {
+                    user.Organizations.Add(new Organizations
+                    {
+                       StartDate = dtoOrg.StartDate,
+                       EndDate = dtoOrg.EndDate,
+                        Name = dtoOrg.Name,
+                        Description = dtoOrg.Description,
+
+
+                    });
+                }
+            }
+
+            foreach (var oldDto in exisitingOrganization)
+            {
+                if (!updateUserProfileDto.Organizations.Any(e => e.Id == oldDto.Id))
+                {
+                    user.Organizations.Remove(oldDto);
+                }
+            }
+
+
+            await work.SaveAsync();
+            return new UserProfileDto
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Title = user.Title,
+                Bio = user.Bio,
+                Phone = user.Phone,
+                Address = user.Address,
+                ProfilePic = user.ProfilePic,
+                CoverPhoto = user.CoverPhoto,
+                Education = user.Educations.Select(e => new EducationDto
+                {
+                    Id = e.Id,
+                    SchoolName=e.SchoolName,
+                    Degree = e.Degree,
+                    Description = e.Description,
+                    StartDate = e.StartDate,
+                    EndDate = e.EndDate,
+
+                }).ToList(),
+                Experience = user?.Experiences?.Select(ex =>  new ExperienceDto
+                {
+                    Id = ex.Id,
+                    CompanyName = ex.CompanyName,
+                    Title = ex.Title,   
+                    Position = ex.Position,
+                    Description = ex.Description,
+                    StartDate = ex.StartDate,
+                    EndDate = ex.EndDate,
+                }).ToList(),
+                Certificates = user?.Certificates?.Select(c=> new CertificatesDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    CredentialUrl=c.CredentialUrl,
+                    Organization= c.Organization,
+                    IssueDate= c.IssueDate,
+                    ExpirationDate= c.ExpirationDate,
+
+                }).ToList(),
+                Projects = user?.Projects?.Select(p=> new ProjectDto
+                {
+                    Id = p.Id,
+                    Technologies= p.Technologies    ,
+                    ProjectURL= p.ProjectURL,
+                    Title= p.Title,
+                    Description = p.Description,
+                    StartDate= p.StartDate,
+                    EndDate= p.EndDate,
+
+                }).ToList(),
+                Organizations = user?.Organizations?.Select(o=> new OrganizationDto
+                {
+                    Id = o.Id,
+                    Name    = o.Name,
+                    Description = o.Description,
+                    EndDate = o.EndDate,
+                    StartDate = o.StartDate,
+                }).ToList(),
+                Languages = user?.Languages?.Select(l=> new LanguageDto
+                {
+                    Id = l.Id,
+                    Name= l.Name,
+                    ProficiencyLevel= l.ProficiencyLevel,
+
+                }).ToList(),
+                Resume = user?.Resumes?.Select(r=> new ResumesDto
+                {
+                    Id = r.Id,
+                    Url= r.Url,
+                    UploadedAt  = r.UploadedAt,
+                }).ToList(),
+
+
+            };
+
+        }
+  
+    
     }
 }

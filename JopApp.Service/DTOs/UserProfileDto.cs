@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Infrastructure.Helper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JopApp.Service.DTOs
@@ -23,6 +24,11 @@ namespace JopApp.Service.DTOs
         public DateTime DateOfBirth { get; set; }
         public string? ProfilePic { get; set; }
         public string? CoverPhoto { get; set; }
+
+
+        public IFormFile? ProfilePicFile { get; set; }
+        public IFormFile? CoverPhotoFile { get; set; }
+
         [ModelBinder(BinderType = typeof(JsonFormDataBinder<EducationDto>))]
         public List<EducationDto> Education { get; set; }
         [ModelBinder(BinderType = typeof(JsonFormDataBinder<ExperienceDto>))]
