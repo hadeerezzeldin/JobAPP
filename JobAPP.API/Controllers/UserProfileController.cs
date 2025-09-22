@@ -44,14 +44,18 @@ namespace JobAPP.API.Controllers
            var user= await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
             return Ok(user);
         }
+      
+
+
+        [HttpPut("UpdateUser/{id}")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UpdateUser(int id,[FromForm] UserProfileDto userProfileDto)
+        {
+            var user = await service.UpdateUser(id, userProfileDto);
+            if (user == null) return NotFound();
+            return Ok(user);
+        }
         [HttpDelete("Delete/{id}")]
-
-
-        //[HttpPut("Update/{id}")]
-        //public async Task<IActionResult> Update()
-        //{
-
-        //}
         public async Task<IActionResult>DeleteUser(int id)
         {
             await service.DeleteUser(id);
