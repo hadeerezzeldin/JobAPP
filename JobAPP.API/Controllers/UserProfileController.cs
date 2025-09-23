@@ -1,5 +1,6 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,11 +38,11 @@ namespace JobAPP.API.Controllers
            return NotFound();
             return Ok(user);
         }
-
+        [Authorize]
         [HttpPost("Add")]
         public async Task<IActionResult> AddUser([FromForm] AddUserProfileDto addUserProfileDto, IFormFile? profilePic, IFormFile? coverPhoto)
         {
-           var user= await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
+            var user= await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
             return Ok(user);
         }
       
@@ -51,6 +52,11 @@ namespace JobAPP.API.Controllers
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateUser(int id,[FromForm] UserProfileDto userProfileDto)
         {
+            if (!ModelState.IsValid)
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return BadRequest(new { Errors = errors });
+            }
             var user = await service.UpdateUser(id, userProfileDto);
             if (user == null) return NotFound();
             return Ok(user);

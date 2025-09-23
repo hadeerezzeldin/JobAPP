@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
@@ -16,17 +17,20 @@ namespace JopApp.Service.Services
     {
         private readonly IUnitOfWork work;
         private readonly IFileSystem formFile;
+        private readonly IHttpContextAccessor httpContextAccessor;
 
-        public UserProfileService(IUnitOfWork work , IFileSystem formFile)
+        public UserProfileService(IUnitOfWork work , IFileSystem formFile , IHttpContextAccessor httpContextAccessor)
         {
             this.work = work;
             this.formFile = formFile;
+            this.httpContextAccessor = httpContextAccessor;
         }
 
       
 
         public async Task<List<UserProfileDto>> GetAllUsers()
         {
+            
             var users = await work.UserProfile.GetAllUsersWithDetailsAsync();
             if(users == null )
                 return null;
@@ -37,7 +41,6 @@ namespace JopApp.Service.Services
                 LastName = u.LastName,
                 Title = u.Title,
                 Email = u.Email,
-
                 Address = u.Address,
                 Phone = u.Phone,
                 Bio = u.Bio,
@@ -54,7 +57,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate
                 }).ToList(),
-                Experience = u.Experiences.Select(u => new ExperienceDto
+                Experience = u?.Experiences?.Select(u => new ExperienceDto
                 {
                     Id = u.Id,
                     CompanyName = u.CompanyName,
@@ -64,13 +67,13 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate
                 }).ToList(),
-                Languages = u.Languages.Select(u => new LanguageDto
+                Languages = u?.Languages?.Select(u => new LanguageDto
                 {
                     Id = u.Id,
                     Name = u.Name,
                     ProficiencyLevel = u.ProficiencyLevel,
                 }).ToList(),
-                Organizations = u.Organizations.Select(u => new OrganizationDto
+                Organizations = u?.Organizations?.Select(u => new OrganizationDto
                 {
                     Id = u.Id,
                     Name = u.Name,
@@ -78,7 +81,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate,
                 }).ToList(),
-                Certificates = u.Certificates.Select(u => new CertificatesDto
+                Certificates = u?.Certificates?.Select(u => new CertificatesDto
                 {
                     Id = u.Id,
                     Title = u.Title,
@@ -87,7 +90,7 @@ namespace JopApp.Service.Services
                     ExpirationDate = u.ExpirationDate,
                     CredentialUrl = u.CredentialUrl
                 }).ToList(),
-                Projects = u.Projects.Select(u => new ProjectDto
+                Projects = u?.Projects?.Select(u => new ProjectDto
                 {
                     Id = u.Id,
                     ProjectURL = u.ProjectURL,
@@ -97,7 +100,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate,
                 }).ToList(),
-                Resume = u.Resumes.Select(u => new ResumesDto
+                Resume = u?.Resumes?.Select(u => new ResumesDto
                 {
                     Id = u.Id,
                     Url = u.Url,
@@ -136,7 +139,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate
                 }).ToList(),
-                Experience= user.Experiences.Select(u=> new ExperienceDto
+                Experience= user?.Experiences?.Select(u=> new ExperienceDto
                 {
                     Id  = u.Id,
                     CompanyName = u.CompanyName,
@@ -146,13 +149,13 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate
                 }).ToList(),
-                Languages = user.Languages.Select(u => new LanguageDto
+                Languages = user?.Languages?.Select(u => new LanguageDto
                 {
                     Id = u.Id,
                     Name = u.Name,
                     ProficiencyLevel = u.ProficiencyLevel,
                 }).ToList(),
-                Organizations = user.Organizations.Select(u=> new OrganizationDto
+                Organizations = user?.Organizations?.Select(u=> new OrganizationDto
                 {
                     Id= u.Id,
                     Name = u.Name,
@@ -160,7 +163,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate,
                 }).ToList(),
-                Certificates = user.Certificates.Select(u => new CertificatesDto
+                Certificates = user?.Certificates?.Select(u => new CertificatesDto
                 {
                     Id = u.Id,
                    Title = u.Title,
@@ -169,7 +172,7 @@ namespace JopApp.Service.Services
                     ExpirationDate = u.ExpirationDate,
                     CredentialUrl = u.CredentialUrl
                 }).ToList(),
-                Projects = user.Projects.Select(u => new ProjectDto
+                Projects = user?.Projects?.Select(u => new ProjectDto
                 {
                     Id = u.Id,
                     ProjectURL = u.ProjectURL,
@@ -179,7 +182,7 @@ namespace JopApp.Service.Services
                     StartDate = u.StartDate,
                     EndDate = u.EndDate,
                 }).ToList(),
-                 Resume = user.Resumes.Select(u=> new ResumesDto
+                 Resume = user?.Resumes?.Select(u=> new ResumesDto
                 {
                     Id = u.Id,
                     Url = u.Url,
@@ -203,6 +206,8 @@ namespace JopApp.Service.Services
             {
                 CoverPhoto = await formFile.SaveFilesAsync(coverPhoto);
             }
+
+            var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var newUser = new UserProfile()
             {
                 FirstName = addUserProfileDto.FirstName,
@@ -216,6 +221,7 @@ namespace JopApp.Service.Services
                 DateOfBirth = addUserProfileDto.DateOfBirth,
                 ProfilePic = ProfilePic,
                 CoverPhoto = CoverPhoto ,
+                userId = userId,
                 Educations = addUserProfileDto.Education.Select(e => new Education
                 {
                     SchoolName = e.SchoolName,
@@ -362,9 +368,11 @@ namespace JopApp.Service.Services
 
         public async Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto)
         {
+
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
             if (user == null) return null;
-          
+
+           
             user.FirstName = updateUserProfileDto.FirstName;
             user.LastName = updateUserProfileDto.LastName;
             user.Title = updateUserProfileDto.Title;
@@ -385,10 +393,10 @@ namespace JopApp.Service.Services
             }
 
 
-            var exisitingExperiences = user.Experiences.ToList();
+            var exisitingExperiences = user?.Experiences?.ToList();
             foreach(var dtoExp in updateUserProfileDto.Experience)
             {
-                var exisitingExp = exisitingExperiences.FirstOrDefault(e => e.Id == dtoExp.Id);
+                var exisitingExp = exisitingExperiences?.FirstOrDefault(e => e.Id == dtoExp.Id);
                 if(exisitingExp != null)
                 {
                     exisitingExp.CompanyName = dtoExp.CompanyName;
@@ -399,7 +407,7 @@ namespace JopApp.Service.Services
                     exisitingExp.EndDate = dtoExp.EndDate;
                 } else
                 {
-                    user.Experiences.Add(new Experience
+                    user?.Experiences?.Add(new Experience
                     {
                        CompanyName = dtoExp.CompanyName,
                        Title = dtoExp.Title,
@@ -416,7 +424,7 @@ namespace JopApp.Service.Services
             {
                 if(!updateUserProfileDto.Experience.Any(e=>e.Id == oldDto.Id))
                 {
-                    user.Experiences.Remove(oldDto);
+                    user?.Experiences?.Remove(oldDto);
                 }
             }
 
@@ -458,11 +466,11 @@ namespace JopApp.Service.Services
             }
 
 
-            var exisitingCertificates = user.Certificates.ToList();
+            var exisitingCertificates = user?.Certificates?.ToList();
 
             foreach (var dtoCer in updateUserProfileDto.Certificates)
             {
-                var exisiting = exisitingCertificates.FirstOrDefault(e => e.Id == dtoCer.Id);
+                var exisiting = exisitingCertificates?.FirstOrDefault(e => e.Id == dtoCer.Id);
                 if (exisiting != null)
                 {
                     exisiting.CredentialUrl = dtoCer.CredentialUrl;
@@ -474,7 +482,7 @@ namespace JopApp.Service.Services
                 }
                 else
                 {
-                    user.Certificates.Add(new Certificates
+                    user.Certificates?.Add(new Certificates
                     {
                        CredentialUrl = dtoCer.CredentialUrl,
                        Description = dtoCer.Description,
@@ -492,16 +500,16 @@ namespace JopApp.Service.Services
             {
                 if (!updateUserProfileDto.Certificates.Any(e => e.Id == oldDto.Id))
                 {
-                    user.Certificates.Remove(oldDto);
+                    user?.Certificates?.Remove(oldDto);
                 }
             }
 
 
-            var exisitingLanguages = user.Languages.ToList();
+            var exisitingLanguages = user?.Languages?.ToList();
 
             foreach (var dtoLan in updateUserProfileDto.Languages)
             {
-                var exisiting = exisitingLanguages.FirstOrDefault(e => e.Id == dtoLan.Id);
+                var exisiting = exisitingLanguages?.FirstOrDefault(e => e.Id == dtoLan.Id);
                 if (exisiting != null)
                 {
                   exisiting.Name = dtoLan.Name;
@@ -509,7 +517,7 @@ namespace JopApp.Service.Services
                 }
                 else
                 {
-                    user.Languages.Add(new Languages
+                    user?.Languages?.Add(new Languages
                     {
                         Name = dtoLan.Name,
                         ProficiencyLevel = dtoLan.ProficiencyLevel,
@@ -521,16 +529,16 @@ namespace JopApp.Service.Services
             {
                 if (!updateUserProfileDto.Languages.Any(e => e.Id == oldDto.Id))
                 {
-                    user.Languages.Remove(oldDto);
+                    user?.Languages?.Remove(oldDto);
                 }
             }
 
 
-            var exisitingProjects = user.Projects.ToList();
+            var exisitingProjects = user?.Projects?.ToList();
 
             foreach (var dtoProj in updateUserProfileDto.Projects)
             {
-                var exisiting = exisitingProjects.FirstOrDefault(e => e.Id == dtoProj.Id);
+                var exisiting = exisitingProjects?.FirstOrDefault(e => e.Id == dtoProj.Id);
                 if (exisiting != null)
                 {
                  exisiting.ProjectURL = dtoProj.ProjectURL;
@@ -542,7 +550,7 @@ namespace JopApp.Service.Services
                 }
                 else
                 {
-                    user.Projects.Add(new Projects
+                    user.Projects?.Add(new Projects
                     {
                        ProjectURL = dtoProj.ProjectURL,
                         Technologies = dtoProj.Technologies,
@@ -560,16 +568,16 @@ namespace JopApp.Service.Services
             {
                 if (!updateUserProfileDto.Projects.Any(e => e.Id == oldDto.Id))
                 {
-                    user.Projects.Remove(oldDto);
+                    user?.Projects?.Remove(oldDto);
                 }
             }
 
 
-            var exisitingResumes = user.Resumes.ToList();
+            var exisitingResumes = user?.Resumes?.ToList();
 
             foreach (var dtoProj in updateUserProfileDto.Resume)
             {
-                var exisiting = exisitingResumes.FirstOrDefault(e => e.Id == dtoProj.Id);
+                var exisiting = exisitingResumes?.FirstOrDefault(e => e.Id == dtoProj.Id);
                 if (exisiting != null)
                 {
                     exisiting.Url = dtoProj.Url;
@@ -577,7 +585,7 @@ namespace JopApp.Service.Services
                 }
                 else
                 {
-                    user.Resumes.Add(new Resume
+                    user?.Resumes?.Add(new Resume
                     {
                         Url = dtoProj.Url,
                         UploadedAt = dtoProj.UploadedAt,
@@ -590,16 +598,16 @@ namespace JopApp.Service.Services
             {
                 if (!updateUserProfileDto.Resume.Any(e => e.Id == oldDto.Id))
                 {
-                    user.Resumes.Remove(oldDto);
+                    user?.Resumes?.Remove(oldDto);
                 }
             }
 
 
-            var exisitingOrganization = user.Organizations.ToList();
+            var exisitingOrganization = user?.Organizations?.ToList();
 
             foreach (var dtoOrg in updateUserProfileDto.Organizations)
             {
-                var exisiting = exisitingOrganization.FirstOrDefault(e => e.Id == dtoOrg.Id);
+                var exisiting = exisitingOrganization?.FirstOrDefault(e => e.Id == dtoOrg.Id);
                 if (exisiting != null)
                 {
                   exisiting.StartDate = dtoOrg.StartDate;
@@ -609,7 +617,7 @@ namespace JopApp.Service.Services
                 }
                 else
                 {
-                    user.Organizations.Add(new Organizations
+                    user.Organizations?.Add(new Organizations
                     {
                        StartDate = dtoOrg.StartDate,
                        EndDate = dtoOrg.EndDate,
@@ -625,7 +633,7 @@ namespace JopApp.Service.Services
             {
                 if (!updateUserProfileDto.Organizations.Any(e => e.Id == oldDto.Id))
                 {
-                    user.Organizations.Remove(oldDto);
+                    user?.Organizations?.Remove(oldDto);
                 }
             }
 

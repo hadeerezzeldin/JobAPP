@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 
 namespace JopApp.Domain.Entities
 {
@@ -29,5 +30,7 @@ namespace JopApp.Domain.Entities
         public ICollection<Organizations>? Organizations { get; set; }
         public ICollection<Languages>? Languages { get; set; }
         public ICollection<Resume>? Resumes { get; set; }
+        public string userId { get; set; }
+        public ApplicationUser User { get; set; }
     }
 }

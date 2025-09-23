@@ -71,6 +71,8 @@ namespace JobAPP.API
             builder.Services.AddScoped<IOrganizationService, OrganizationService>();
            builder.Services.AddScoped<IFileSystem,FileSystemStorage>();
 
+            //add httpcontextaccessor to get userid
+            builder.Services.AddHttpContextAccessor();
             //allow cors
             builder.Services.AddCors(op =>
             {
