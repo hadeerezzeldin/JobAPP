@@ -365,7 +365,14 @@ namespace JopApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("userId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("userId")
+                        .IsUnique();
 
                     b.ToTable("UserProfile");
                 });
@@ -580,6 +587,17 @@ namespace JopApp.Infrastructure.Migrations
                     b.Navigation("UserProfile");
                 });
 
+            modelBuilder.Entity("JopApp.Domain.Entities.UserProfile", b =>
+                {
+                    b.HasOne("JopApp.Domain.Entities.ApplicationUser", "User")
+                        .WithOne("UserProfile")
+                        .HasForeignKey("JopApp.Domain.Entities.UserProfile", "userId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -628,6 +646,12 @@ namespace JopApp.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JopApp.Domain.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("UserProfile")
                         .IsRequired();
                 });
 

@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.InteropServices;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
+using JopApp.Infrastructure.DBContext;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace JopApp.Service.Services
@@ -19,11 +23,15 @@ namespace JopApp.Service.Services
     {
         private readonly IUnitOfWork work;
         private readonly ILogger log;
+        private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly JobAppContext context;
 
-        public EducationService(IUnitOfWork work, ILogger<EducationService> log) 
+        public EducationService(IUnitOfWork work, ILogger<EducationService> log , IHttpContextAccessor httpContextAccessor , JobAppContext context) 
         {
             this.work = work;
             this.log = log;
+            this.httpContextAccessor = httpContextAccessor;
+            this.context = context;
         }
 
       
@@ -60,6 +68,8 @@ namespace JopApp.Service.Services
             try
             {
                 
+                var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var userProfile = await context.UserProfile.FirstOrDefaultAsync(u=>u.userId == userId);
                 Education newEducation = new Education()
                 {
                   
@@ -69,6 +79,7 @@ namespace JopApp.Service.Services
                     Description = addEductionDto.Description,
                     StartDate = addEductionDto.StartDate,
                     EndDate = addEductionDto.EndDate,
+                    UserProfileId = userProfile.Id
 
                 };
                     await  work.Education.AddAsync(newEducation);
@@ -112,21 +123,19 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var existingEducation = work.Education.GetByIdAsync(id);
+                var existingEducation = await work.Education.GetByIdAsync(id);
                 if (existingEducation == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
-                Education updatedEducation = new Education()
-                {
-                    Id = updateRequest.Id,
-                 
-                    SchoolName = updateRequest.SchoolName,
-                    FieldOfStudy = updateRequest.FieldOfStudy,
-                    Degree = updateRequest.Degree,
-                    Description = updateRequest.Description,
-                    StartDate = updateRequest.StartDate,
-                    EndDate = updateRequest.EndDate,
-                };
-               await  work.Education.UpdateAsync(updatedEducation);
+
+                existingEducation.Id = updateRequest.Id;
+                  existingEducation.SchoolName = updateRequest.SchoolName;
+                    existingEducation.FieldOfStudy = updateRequest.FieldOfStudy;
+                    existingEducation.Degree = updateRequest.Degree;
+                    existingEducation.Description = updateRequest.Description;
+                    existingEducation.StartDate = updateRequest.StartDate;
+                    existingEducation.EndDate = updateRequest.EndDate;
+                
+               await  work.Education.UpdateAsync(existingEducation);
                 await work.SaveAsync();
             }
             catch (Exception ex)
@@ -144,6 +153,7 @@ namespace JopApp.Service.Services
                 if(entity == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
                 await work.Education.DeleteAsync(id);
+                await work.SaveAsync();
             }
             catch (Exception ex)
             {
