@@ -6,10 +6,13 @@ using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
+using JopApp.Infrastructure.DBContext;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Formatters;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace JopApp.Service.Services
 {
@@ -18,12 +21,16 @@ namespace JopApp.Service.Services
         private readonly IUnitOfWork work;
         private readonly IFileSystem formFile;
         private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly ILogger log;
+        private readonly JobAppContext context;
 
-        public UserProfileService(IUnitOfWork work , IFileSystem formFile , IHttpContextAccessor httpContextAccessor)
+        public UserProfileService(IUnitOfWork work , IFileSystem formFile , IHttpContextAccessor httpContextAccessor, ILogger<UserProfileService> log , JobAppContext context)
         {
             this.work = work;
             this.formFile = formFile;
             this.httpContextAccessor = httpContextAccessor;
+            this.log = log;
+            this.context = context;
         }
 
       
@@ -358,11 +365,20 @@ namespace JopApp.Service.Services
 
         public async Task DeleteUser(int id)
         {
-            var entity = await GetUSerById(id);
-            if (entity == null)
-                return;
-            await work.UserProfile.DeleteAsync(id);
-            await work.SaveAsync();
+            try
+            {
+                var entity = await GetUSerById(id);
+                if (entity == null)
+                    throw new ArgumentException($"This User With {id} Not Found");
+
+                await work.UserProfile.DeleteAsync(id);
+                await work.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "Error During Delete User");
+                throw;
+            }
         }
 
 
@@ -372,7 +388,14 @@ namespace JopApp.Service.Services
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
             if (user == null) return null;
 
-           
+            var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
+            var userProfile = await context.UserProfile.FirstOrDefaultAsync(u => u.userId == userId);
+            if(String.IsNullOrEmpty(userId)) {
+                throw new UnauthorizedAccessException("You are not authorized to update this profile.");
+            }
+            if (userProfile.Id != id )
+                throw new UnauthorizedAccessException("You are not authorized to update this profile.");
+
             user.FirstName = updateUserProfileDto.FirstName;
             user.LastName = updateUserProfileDto.LastName;
             user.Title = updateUserProfileDto.Title;

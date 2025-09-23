@@ -8,6 +8,7 @@ namespace JobAPP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    
     public class UserProfileController : ControllerBase
     {
         private readonly IUserProfileService service;
@@ -30,6 +31,7 @@ namespace JobAPP.API.Controllers
 
 
 
+        [Authorize]
         [HttpGet("ById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -45,9 +47,9 @@ namespace JobAPP.API.Controllers
             var user= await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
             return Ok(user);
         }
-      
 
 
+        [Authorize]
         [HttpPut("UpdateUser/{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateUser(int id,[FromForm] UserProfileDto userProfileDto)
@@ -61,9 +63,12 @@ namespace JobAPP.API.Controllers
             if (user == null) return NotFound();
             return Ok(user);
         }
+        [Authorize]
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult>DeleteUser(int id)
         {
+            var user = await service.GetUSerById(id);
+            if (user == null) return NotFound();
             await service.DeleteUser(id);
             return Ok(new {message="Deleted Successfullty"});
         }
