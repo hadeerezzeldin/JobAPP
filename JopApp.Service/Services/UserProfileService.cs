@@ -33,8 +33,18 @@ namespace JopApp.Service.Services
             this.context = context;
         }
 
-      
 
+        public async Task<UserProfile> GetCurrentUser()
+        {
+            var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (String.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException("User is Not Authenticated");
+            var userProfile = await context.UserProfile.FirstOrDefaultAsync(u => u.userId == userId);
+            if (userProfile == null)
+                throw new UnauthorizedAccessException("User Profile Not Found");
+
+            return userProfile;
+        }
         public async Task<List<UserProfileDto>> GetAllUsers()
         {
             
@@ -202,163 +212,173 @@ namespace JopApp.Service.Services
 
         public async Task<UserProfileDto> AddUser(AddUserProfileDto addUserProfileDto, IFormFile profilePhoto, IFormFile coverPhoto)
         {
-            string? ProfilePic = null;
-            string? CoverPhoto = null;
-
-            if (profilePhoto != null)
+            try
             {
-                ProfilePic =await formFile.SaveFilesAsync(profilePhoto);
+                string? ProfilePic = null;
+                string? CoverPhoto = null;
+
+                if (profilePhoto != null)
+                {
+                    ProfilePic = await formFile.SaveFilesAsync(profilePhoto);
+                }
+                if (coverPhoto != null)
+                {
+                    CoverPhoto = await formFile.SaveFilesAsync(coverPhoto);
+                }
+
+                var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var newUser = new UserProfile()
+                {
+                    FirstName = addUserProfileDto.FirstName,
+                    LastName = addUserProfileDto.LastName,
+                    Title = addUserProfileDto.Title,
+                    Email = addUserProfileDto.Email,
+
+                    Address = addUserProfileDto.Address,
+                    Phone = addUserProfileDto.Phone,
+                    Bio = addUserProfileDto.Bio,
+                    DateOfBirth = addUserProfileDto.DateOfBirth,
+                    ProfilePic = ProfilePic,
+                    CoverPhoto = CoverPhoto,
+                    userId = userId,
+                    Educations = addUserProfileDto.Education.Select(e => new Education
+                    {
+                        SchoolName = e.SchoolName,
+                        FieldOfStudy = e.FieldOfStudy,
+                        Description = e.Description,
+                        Degree = e.Degree,
+                        StartDate = e.StartDate,
+                        EndDate = e.EndDate
+                    }).ToList(),
+                    Experiences = addUserProfileDto?.Experience?.Select(ex => new Experience
+                    {
+                        CompanyName = ex.CompanyName,
+                        Title = ex.Title,
+                        Description = ex.Description,
+                        Position = ex.Position,
+                        StartDate = ex.StartDate,
+                        EndDate = ex.EndDate
+                    }).ToList(),
+                    Languages = addUserProfileDto?.Languages?.Select(l => new Languages
+                    {
+                        Name = l.Name,
+                        ProficiencyLevel = l.ProficiencyLevel,
+                    }).ToList(),
+                    Organizations = addUserProfileDto?.Organizations?.Select(o => new Organizations
+                    {
+                        Name = o.Name,
+                        Description = o.Description,
+                        StartDate = o.StartDate,
+                        EndDate = o.EndDate,
+                    }).ToList(),
+                    Certificates = addUserProfileDto?.Certificates?.Select(c => new Certificates
+                    {
+                        Title = c.Title,
+                        Description = c.Description,
+                        IssueDate = c.IssueDate,
+                        ExpirationDate = c.ExpirationDate,
+                        CredentialUrl = c.CredentialUrl
+                    }).ToList(),
+                    Projects = addUserProfileDto?.Projects?.Select(p => new Projects
+                    {
+                        ProjectURL = p.ProjectURL,
+                        Description = p.Description,
+                        Title = p.Title,
+                        Technologies = p.Technologies,
+                        StartDate = p.StartDate,
+                        EndDate = p.EndDate,
+                    }).ToList(),
+                    Resumes = addUserProfileDto?.Resumes?.Select(r => new Resume
+                    {
+                        Url = r.Url,
+                        UploadedAt = r.UploadedAt
+                    }).ToList()
+                };
+                await work.UserProfile.AddAsync(newUser);
+                await work.SaveAsync();
+                return new UserProfileDto
+                {
+                    Id = newUser.Id,
+                    FirstName = newUser.FirstName,
+                    LastName = newUser.LastName,
+                    Title = newUser.Title,
+                    Email = newUser.Email,
+
+                    Address = newUser.Address,
+                    Phone = newUser.Phone,
+                    Bio = newUser.Bio,
+                    DateOfBirth = newUser.DateOfBirth ?? DateTime.MinValue,
+                    ProfilePic = newUser?.ProfilePic,
+                    CoverPhoto = newUser?.CoverPhoto,
+                    Education = newUser.Educations.Select(u => new EducationDto
+                    {
+                        Id = u.Id,
+                        SchoolName = u.SchoolName,
+                        FieldOfStudy = u.FieldOfStudy,
+                        Description = u.Description,
+                        Degree = u.Degree,
+                        StartDate = u.StartDate,
+                        EndDate = u.EndDate
+                    }).ToList(),
+
+                    Experience = newUser?.Experiences?.Select(u => new ExperienceDto
+                    {
+                        Id = u.Id,
+                        CompanyName = u.CompanyName,
+                        Title = u.Title,
+                        Description = u.Description,
+                        Position = u.Position,
+                        StartDate = u.StartDate,
+                        EndDate = u.EndDate
+                    }).ToList(),
+                    Languages = newUser?.Languages?.Select(u => new LanguageDto
+                    {
+                        Id = u.Id,
+                        Name = u.Name,
+                        ProficiencyLevel = u.ProficiencyLevel,
+                    }).ToList(),
+                    Organizations = newUser?.Organizations?.Select(u => new OrganizationDto
+                    {
+                        Id = u.Id,
+                        Name = u.Name,
+                        Description = u.Description,
+                        StartDate = u.StartDate,
+                        EndDate = u.EndDate,
+                    }).ToList(),
+                    Certificates = newUser?.Certificates?.Select(u => new CertificatesDto
+                    {
+                        Id = u.Id,
+                        Title = u.Title,
+                        Description = u.Description,
+                        IssueDate = u.IssueDate,
+                        ExpirationDate = u.ExpirationDate,
+                        CredentialUrl = u.CredentialUrl
+                    }).ToList(),
+                    Projects = newUser?.Projects?.Select(u => new ProjectDto
+                    {
+                        Id = u.Id,
+                        ProjectURL = u.ProjectURL,
+                        Description = u.Description,
+                        Title = u.Title,
+                        Technologies = u.Technologies,
+                        StartDate = u.StartDate,
+                        EndDate = u.EndDate,
+                    }).ToList(),
+                    Resume = newUser?.Resumes?.Select(u => new ResumesDto
+                    {
+                        Id = u.Id,
+                        Url = u.Url,
+                        UploadedAt = u.UploadedAt
+                    }).ToList(),
+                };
             }
-            if (coverPhoto != null)
+            catch (Exception ex)
             {
-                CoverPhoto = await formFile.SaveFilesAsync(coverPhoto);
+                log.LogError(ex, "Error During Add User");
+
+
+                throw;
             }
-
-            var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var newUser = new UserProfile()
-            {
-                FirstName = addUserProfileDto.FirstName,
-                LastName = addUserProfileDto.LastName,
-                Title = addUserProfileDto.Title,
-                Email = addUserProfileDto.Email,
-            
-                Address = addUserProfileDto.Address,
-                Phone = addUserProfileDto.Phone,
-                Bio = addUserProfileDto.Bio,
-                DateOfBirth = addUserProfileDto.DateOfBirth,
-                ProfilePic = ProfilePic,
-                CoverPhoto = CoverPhoto ,
-                userId = userId,
-                Educations = addUserProfileDto.Education.Select(e => new Education
-                {
-                    SchoolName = e.SchoolName,
-                    FieldOfStudy = e.FieldOfStudy,
-                    Description = e.Description,
-                    Degree = e.Degree,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate
-                }).ToList(),
-                Experiences = addUserProfileDto?.Experience?.Select(ex => new Experience
-                {
-                    CompanyName = ex.CompanyName,
-                    Title = ex.Title,
-                    Description = ex.Description,
-                    Position = ex.Position,
-                    StartDate = ex.StartDate,
-                    EndDate = ex.EndDate
-                }).ToList(),
-                Languages = addUserProfileDto?.Languages?.Select(l => new Languages
-                {
-                    Name = l.Name,
-                    ProficiencyLevel = l.ProficiencyLevel,
-                }).ToList(),
-                Organizations = addUserProfileDto?.Organizations?.Select(o=>new Organizations
-                {
-                    Name = o.Name,
-                    Description = o.Description,
-                    StartDate = o.StartDate,
-                    EndDate = o.EndDate,
-                }).ToList(),
-                Certificates = addUserProfileDto?.Certificates?.Select(c => new Certificates
-                {
-                    Title = c.Title,
-                    Description = c.Description,
-                    IssueDate = c.IssueDate,
-                    ExpirationDate = c.ExpirationDate,
-                    CredentialUrl = c.CredentialUrl
-                }).ToList(),
-                Projects = addUserProfileDto?.Projects?.Select(p => new Projects
-                {
-                    ProjectURL = p.ProjectURL,
-                    Description = p.Description,
-                    Title = p.Title,
-                    Technologies = p.Technologies,
-                    StartDate = p.StartDate,
-                    EndDate = p.EndDate,
-                }).ToList(),
-                Resumes = addUserProfileDto?.Resumes?.Select(r => new Resume
-                {
-                    Url = r.Url,
-                    UploadedAt = r.UploadedAt
-                }).ToList()
-            };
-            await work.UserProfile.AddAsync(newUser);
-            await work.SaveAsync();
-            return new UserProfileDto
-            {
-                Id = newUser.Id,
-                FirstName = newUser.FirstName,
-                LastName = newUser.LastName,
-                Title = newUser.Title,
-                Email = newUser.Email,
-                
-                Address = newUser.Address,
-                Phone = newUser.Phone,
-                Bio = newUser.Bio,
-                DateOfBirth = newUser.DateOfBirth ?? DateTime.MinValue,
-                ProfilePic = newUser?.ProfilePic,
-                CoverPhoto = newUser?.CoverPhoto,
-              Education = newUser.Educations.Select(u => new EducationDto
-                {
-                    Id = u.Id,
-                    SchoolName = u.SchoolName,
-                    FieldOfStudy = u.FieldOfStudy,
-                    Description = u.Description,
-                    Degree = u.Degree,
-                    StartDate = u.StartDate,
-                    EndDate = u.EndDate
-                }).ToList(),
-
-                Experience = newUser?.Experiences?.Select(u => new ExperienceDto
-                {
-                    Id = u.Id,
-                    CompanyName = u.CompanyName,
-                    Title = u.Title,
-                    Description = u.Description,
-                    Position = u.Position,
-                    StartDate = u.StartDate,
-                    EndDate = u.EndDate
-                }).ToList(),
-                Languages = newUser?.Languages?.Select(u => new LanguageDto
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    ProficiencyLevel = u.ProficiencyLevel,
-                }).ToList(),
-                Organizations = newUser?.Organizations?.Select(u => new OrganizationDto
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    Description = u.Description,
-                    StartDate = u.StartDate,
-                    EndDate = u.EndDate,
-                }).ToList(),
-                Certificates = newUser?.Certificates?.Select(u => new CertificatesDto
-                {
-                    Id = u.Id,
-                    Title = u.Title,
-                    Description = u.Description,
-                    IssueDate = u.IssueDate,
-                    ExpirationDate = u.ExpirationDate,
-                    CredentialUrl = u.CredentialUrl
-                }).ToList(),
-                Projects = newUser?.Projects?.Select(u => new ProjectDto
-                {
-                    Id = u.Id,
-                    ProjectURL = u.ProjectURL,
-                    Description = u.Description,
-                    Title = u.Title,
-                    Technologies = u.Technologies,
-                    StartDate = u.StartDate,
-                    EndDate = u.EndDate,
-                }).ToList(),
-                Resume = newUser?.Resumes?.Select(u => new ResumesDto
-                {
-                    Id = u.Id,
-                    Url = u.Url,
-                    UploadedAt = u.UploadedAt
-                }).ToList(),
-            };
 
 
         }
@@ -369,7 +389,11 @@ namespace JopApp.Service.Services
             {
                 var entity = await GetUSerById(id);
                 if (entity == null)
-                    throw new ArgumentException($"This User With {id} Not Found");
+                    return;
+
+                var currentUSer = await GetCurrentUser();
+                if(currentUSer.Id != id)
+                    throw new UnauthorizedAccessException("You are not authorized to delete this profile.");
 
                 await work.UserProfile.DeleteAsync(id);
                 await work.SaveAsync();
@@ -387,12 +411,7 @@ namespace JopApp.Service.Services
 
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
             if (user == null) return null;
-
-            var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
-            var userProfile = await context.UserProfile.FirstOrDefaultAsync(u => u.userId == userId);
-            if(String.IsNullOrEmpty(userId)) {
-                throw new UnauthorizedAccessException("You are not authorized to update this profile.");
-            }
+            var userProfile = await GetCurrentUser();
             if (userProfile.Id != id )
                 throw new UnauthorizedAccessException("You are not authorized to update this profile.");
 
@@ -741,7 +760,7 @@ namespace JopApp.Service.Services
             };
 
         }
-  
-    
+
+      
     }
 }
