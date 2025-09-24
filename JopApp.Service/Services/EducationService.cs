@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
 using JopApp.Infrastructure.DBContext;
+using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http;
@@ -25,13 +26,15 @@ namespace JopApp.Service.Services
         private readonly ILogger log;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly JobAppContext context;
+        private readonly CurrentUser current;
 
-        public EducationService(IUnitOfWork work, ILogger<EducationService> log , IHttpContextAccessor httpContextAccessor , JobAppContext context) 
+        public EducationService(IUnitOfWork work, ILogger<EducationService> log , IHttpContextAccessor httpContextAccessor , JobAppContext context, CurrentUser current) 
         {
             this.work = work;
             this.log = log;
             this.httpContextAccessor = httpContextAccessor;
             this.context = context;
+            this.current = current;
         }
 
       
@@ -68,8 +71,9 @@ namespace JopApp.Service.Services
             try
             {
                 
-                var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var userProfile = await context.UserProfile.FirstOrDefaultAsync(u=>u.userId == userId);
+                //var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                //var userProfile = await context.UserProfile.FirstOrDefaultAsync(u=>u.userId == userId);
+                var userProfile = await current.GetCurrentUser();
                 Education newEducation = new Education()
                 {
                   

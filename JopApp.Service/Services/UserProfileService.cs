@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
 using JopApp.Infrastructure.DBContext;
+using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http;
@@ -23,28 +24,30 @@ namespace JopApp.Service.Services
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly ILogger log;
         private readonly JobAppContext context;
+        private readonly CurrentUser current;
 
-        public UserProfileService(IUnitOfWork work , IFileSystem formFile , IHttpContextAccessor httpContextAccessor, ILogger<UserProfileService> log , JobAppContext context)
+        public UserProfileService(IUnitOfWork work , IFileSystem formFile , IHttpContextAccessor httpContextAccessor, ILogger<UserProfileService> log , JobAppContext context , CurrentUser current)
         {
             this.work = work;
             this.formFile = formFile;
             this.httpContextAccessor = httpContextAccessor;
             this.log = log;
             this.context = context;
+            this.current = current;
         }
 
 
-        public async Task<UserProfile> GetCurrentUser()
-        {
-            var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (String.IsNullOrEmpty(userId))
-                throw new UnauthorizedAccessException("User is Not Authenticated");
-            var userProfile = await context.UserProfile.FirstOrDefaultAsync(u => u.userId == userId);
-            if (userProfile == null)
-                throw new UnauthorizedAccessException("User Profile Not Found");
+        //public async Task<UserProfile> GetCurrentUser()
+        //{
+        //    var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        //    if (String.IsNullOrEmpty(userId))
+        //        throw new UnauthorizedAccessException("User is Not Authenticated");
+        //    var userProfile = await context.UserProfile.FirstOrDefaultAsync(u => u.userId == userId);
+        //    if (userProfile == null)
+        //        throw new UnauthorizedAccessException("User Profile Not Found");
 
-            return userProfile;
-        }
+        //    return userProfile;
+        //}
         public async Task<List<UserProfileDto>> GetAllUsers()
         {
             
@@ -139,7 +142,6 @@ namespace JopApp.Service.Services
                 LastName = user.LastName,
                 Title = user.Title,
                 Email = user.Email,
-                
                 Address = user.Address,
                 Phone = user.Phone,
                 Bio = user.Bio,
@@ -390,9 +392,8 @@ namespace JopApp.Service.Services
                 var entity = await GetUSerById(id);
                 if (entity == null)
                     return;
-
-                var currentUSer = await GetCurrentUser();
-                if(currentUSer.Id != id)
+                var cuurentUser = await current.GetCurrentUser();
+                if(cuurentUser.Id != id)
                     throw new UnauthorizedAccessException("You are not authorized to delete this profile.");
 
                 await work.UserProfile.DeleteAsync(id);
@@ -411,7 +412,7 @@ namespace JopApp.Service.Services
 
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
             if (user == null) return null;
-            var userProfile = await GetCurrentUser();
+            var userProfile = await current.GetCurrentUser();
             if (userProfile.Id != id )
                 throw new UnauthorizedAccessException("You are not authorized to update this profile.");
 

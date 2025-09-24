@@ -16,7 +16,7 @@ namespace JopApp.Service.ServiceInterface
         Task<UserProfileDto> AddUser(AddUserProfileDto addUserProfileDto, IFormFile profilePhoto, IFormFile coverPhoto);
         Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto);
         Task DeleteUser(int id);
-        Task<UserProfile> GetCurrentUser();
+        //Task<UserProfile> GetCurrentUser();
 
     }
 }
