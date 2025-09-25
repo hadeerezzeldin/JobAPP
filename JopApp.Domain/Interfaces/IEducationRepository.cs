@@ -9,6 +9,8 @@ namespace JopApp.Domain.Interfaces
 {
     public  interface IEducationRepository : IGenericRepository<Education>
     {
+        Task<List<Education>> GetAllEducationByUSerIdAsync(int userId);
+        Task<Education> GetEducationByIdByUSerId(int userId, int idd);
 
     }
 }

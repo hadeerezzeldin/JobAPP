@@ -43,17 +43,18 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var result = await work.Education.GetAllAsync();
+                var userProfile = await current.GetCurrentUser();
+                var result = await work.Education.GetAllEducationByUSerIdAsync(userProfile.Id);
                 return result.Select(e => new EducationDto
                 {
                     Id = e.Id,
-            
                     SchoolName = e.SchoolName,
                     FieldOfStudy = e.FieldOfStudy,
                     Degree = e.Degree,
                     Description = e.Description,
                     StartDate = e.StartDate,
                     EndDate = e.EndDate,
+                    userId = e.UserProfileId,
 
                 }).ToList()?? new List<EducationDto>();
 
@@ -100,19 +101,24 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var result = await work.Education.GetByIdAsync(id);
-                if (result == null)
-                    return null;
+                var userProfile = await current.GetCurrentUser();
+                var result = await work.Education.GetEducationByIdByUSerId(userProfile.Id, id);
+            
+                if (result.UserProfileId != userProfile.Id)
+                    throw new UnauthorizedAccessException("You are not allowed to access this Education record");
+
+              if(result == null)
+                    throw new KeyNotFoundException($"Education with Id {id} not found.");
                 return new EducationDto
                 {
                     Id = result.Id,
-                 
                     SchoolName = result.SchoolName,
                     FieldOfStudy = result.FieldOfStudy,
                     Degree = result.Degree,
                     Description = result.Description,
                     StartDate = result.StartDate,
                     EndDate = result.EndDate,
+                    userId = result.UserProfileId,
                 };
             }
             catch (Exception ex)
@@ -127,7 +133,10 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var existingEducation = await work.Education.GetByIdAsync(id);
+                var userProfile = await current.GetCurrentUser();
+                var existingEducation = await work.Education.GetEducationByIdByUSerId(userProfile.Id, id);
+
+
                 if (existingEducation == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
 
@@ -138,8 +147,9 @@ namespace JopApp.Service.Services
                     existingEducation.Description = updateRequest.Description;
                     existingEducation.StartDate = updateRequest.StartDate;
                     existingEducation.EndDate = updateRequest.EndDate;
-                
-               await  work.Education.UpdateAsync(existingEducation);
+                existingEducation.UserProfileId = userProfile.Id;
+
+                await  work.Education.UpdateAsync(existingEducation);
                 await work.SaveAsync();
             }
             catch (Exception ex)
@@ -153,7 +163,8 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var entity = await work.Education.GetByIdAsync(id);
+                var userProfile = await current.GetCurrentUser();
+                var entity = await work.Education.GetEducationByIdByUSerId(userProfile.Id, id);
                 if(entity == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
                 await work.Education.DeleteAsync(id);

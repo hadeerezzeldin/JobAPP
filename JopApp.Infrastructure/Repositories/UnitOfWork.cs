@@ -15,7 +15,7 @@ namespace JopApp.Infrastructure.Repositories
         private  IUserProfileRepository userProfileRepository;
         private  IGenericRepository<Resume> resumeRepository;
         private  IGenericRepository<Experience> experienceRepository;
-        private  IGenericRepository<Education> educationRepository;
+        private IEducationRepository educationRepository;
         private  IGenericRepository<Certificates> certificatesRepository;
         private IGenericRepository<Projects> projectsRepository;
         private IGenericRepository<Languages> languagesRepository;
@@ -26,11 +26,8 @@ namespace JopApp.Infrastructure.Repositories
             this.context = context;
         }
         public IUserProfileRepository UserProfile => userProfileRepository??= new UserProfileRepository(context);
-
         public IGenericRepository<Resume> Resume => resumeRepository??= new GenericRepository<Resume>(context);
-
-        public IGenericRepository<Education> Education => educationRepository??= new GenericRepository<Education>(context);
-
+        public IEducationRepository Education => educationRepository??= new EducationRepository(context);
         public IGenericRepository<Experience> Experience => experienceRepository??= new GenericRepository<Experience>(context);
 
         public IGenericRepository<Certificates> Certificates => certificatesRepository??= new GenericRepository<Certificates>(context);
@@ -40,6 +37,7 @@ namespace JopApp.Infrastructure.Repositories
         public IGenericRepository<Languages> Languages => languagesRepository??= new  GenericRepository<Languages>(context);
 
         public IGenericRepository<Organizations> Organizations => organizationsRepository??= new GenericRepository<Organizations>(context);
+
 
         public void Dispose()
         {

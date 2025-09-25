@@ -11,7 +11,7 @@ namespace JopApp.Domain.Interfaces
     {
         IUserProfileRepository UserProfile {  get; }
         IGenericRepository<Resume> Resume { get; }
-        IGenericRepository<Education> Education { get; }
+        IEducationRepository Education { get; }
         IGenericRepository<Experience> Experience { get; }
         IGenericRepository<Certificates> Certificates { get; }
         IGenericRepository<Projects> Projects { get; }
