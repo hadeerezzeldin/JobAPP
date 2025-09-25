@@ -16,7 +16,7 @@ namespace JopApp.Domain.Interfaces
         IGenericRepository<Certificates> Certificates { get; }
         IGenericRepository<Projects> Projects { get; }
         IGenericRepository<Languages> Languages { get; }    
-        IGenericRepository<Organizations> Organizations { get; }
+        IOrganizationRepository Organizations { get; }
 
         Task<int> SaveAsync();
 
