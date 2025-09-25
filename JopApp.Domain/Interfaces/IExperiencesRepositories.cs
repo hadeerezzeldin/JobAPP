@@ -9,5 +9,7 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IExperiencesRepositories : IGenericRepository<Experience>
     {
+        Task<List<Experience>> GetAllExperienceByUSerIdAsync(int userId);
+        Task<Experience> GetExperienceByIdByUSerId(int userId, int idd);
     }
 }
