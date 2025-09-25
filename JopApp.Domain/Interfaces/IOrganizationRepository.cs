@@ -9,5 +9,7 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IOrganizationRepository : IGenericRepository<Organizations>
     {
+        Task<List<Organizations>> GetAllOrganizationByUSerIdAsync(int userId);
+        Task<Organizations> GetOrganizationByIdByUSerId(int userId, int idd);
     }
 }
