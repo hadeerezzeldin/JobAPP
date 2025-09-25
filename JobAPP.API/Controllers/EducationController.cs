@@ -27,7 +27,7 @@ namespace JobAPP.API.Controllers
         [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
-            //var userId = User.FindFirst("id")?.Value;
+          
 
             var result = await service.GetAllEducationsAsync();
             if (result == null || !result.Any())
@@ -39,10 +39,24 @@ namespace JobAPP.API.Controllers
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var result = await service.GetById(id);
-            if (result == null)
-                return NotFound($"There is No Education with Id={id}");
+            try
+            {
+                var result = await service.GetById(id);
+                if (result == null)
+                    return NotFound($"There is No Education with Id={id}");
                 return Ok(result);
+            }
+            catch (UnauthorizedAccessException exx)
+            {
+
+                return Unauthorized();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error Occured During GetByID", deatils = ex.Message });
+
+
+            }
         }
         [Authorize]
         [HttpPost("Add")]
@@ -58,21 +72,50 @@ namespace JobAPP.API.Controllers
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto updateEductionDto)
         {
-            if (updateEductionDto == null)
-                return BadRequest("Uupdated Dto should not be Null");
-            await service.UpdateEducationAsync(id, updateEductionDto);
-            return Ok(updateEductionDto);
+            try
+            {
+                if (updateEductionDto == null)
+                    return BadRequest("Uupdated Request should not be Null");
+                await service.UpdateEducationAsync(id, updateEductionDto);
+                return Ok(updateEductionDto);
+
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
+
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error Occured During Update", deatils = ex.Message });
+
+
+            }
         }
 
 
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var entity = await service.GetById(id);
-            if (entity == null)
-                return NotFound($"There is No Education with Id={id}");
-            await service.DeleteEducationAsync(id);
-            return Ok(new {message="Deleted Success"});
+            try
+            {
+                var entity = await service.GetById(id);
+                if (entity == null)
+                    return NotFound($"There is No Education with Id={id}");
+                await service.DeleteEducationAsync(id);
+                return Ok(new { message = "Deleted Success" });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
+
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error Occured During Delete", deatils = ex.Message });
+
+
+            }
         }
 
     }

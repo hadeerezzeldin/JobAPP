@@ -40,7 +40,7 @@ namespace JobAPP.API.Controllers
               IdentityResult result= await userManager.CreateAsync(user, registerDto.Password);
 
             if (!result.Succeeded)
-                return BadRequest("Invalid Email Or Password");
+                return BadRequest(result.Errors);
                 return Ok(new { message="Register Done Succesfully" });
             
         }
