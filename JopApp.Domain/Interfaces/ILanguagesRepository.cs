@@ -9,5 +9,7 @@ namespace JopApp.Domain.Interfaces
 {
     public interface ILanguagesRepository : IGenericRepository<Languages>
     {
+        Task<List<Languages>> GetAllLanguagesByUSerIdAsync(int userId);
+        Task<Languages> GetLanguagesByIdByUSerId(int userId, int idd);
     }
 }

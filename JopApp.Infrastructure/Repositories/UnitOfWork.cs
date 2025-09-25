@@ -18,7 +18,7 @@ namespace JopApp.Infrastructure.Repositories
         private IEducationRepository educationRepository;
         private  IGenericRepository<Certificates> certificatesRepository;
         private IGenericRepository<Projects> projectsRepository;
-        private IGenericRepository<Languages> languagesRepository;
+        private ILanguagesRepository languagesRepository;
         private IOrganizationRepository organizationsRepository;
 
         public UnitOfWork(JobAppContext context)
@@ -28,13 +28,13 @@ namespace JopApp.Infrastructure.Repositories
         public IUserProfileRepository UserProfile => userProfileRepository??= new UserProfileRepository(context);
         public IEducationRepository Education => educationRepository??= new EducationRepository(context);
         public IExperiencesRepositories Experience => experienceRepository??= new ExperienceRepository(context);
-        IOrganizationRepository IUnitOfWork.Organizations => organizationsRepository ??= new OrganizationsRepository(context);
-        public IGenericRepository<Languages> Languages => languagesRepository??= new  GenericRepository<Languages>(context);
+        public IOrganizationRepository Organizations => organizationsRepository ??= new OrganizationsRepository(context);
+
+       public ILanguagesRepository Languages => languagesRepository ??= new LanguagesRepository(context);
 
         public IGenericRepository<Resume> Resume => resumeRepository??= new GenericRepository<Resume>(context);
         public IGenericRepository<Certificates> Certificates => certificatesRepository??= new GenericRepository<Certificates>(context);
         public IGenericRepository<Projects> Projects => projectsRepository??= new GenericRepository<Projects>(context);
-
 
 
         public void Dispose()

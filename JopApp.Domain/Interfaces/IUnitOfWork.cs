@@ -15,7 +15,7 @@ namespace JopApp.Domain.Interfaces
         IExperiencesRepositories Experience { get; }
         IGenericRepository<Certificates> Certificates { get; }
         IGenericRepository<Projects> Projects { get; }
-        IGenericRepository<Languages> Languages { get; }    
+       ILanguagesRepository Languages { get; }    
         IOrganizationRepository Organizations { get; }
 
         Task<int> SaveAsync();

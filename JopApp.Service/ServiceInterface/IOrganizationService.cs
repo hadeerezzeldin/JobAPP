@@ -13,6 +13,6 @@ namespace JopApp.Service.ServiceInterface
         Task<OrganizationDto> GetOrganizationById(int id);
         Task DeleteOrganization(int id);
         Task AddOrganization(AddOrganizationDto dto);
-        Task UpdateOrganization(int id, OrganizationDto org);
+        Task UpdateOrganization(int id, UpdateOrganizationDto org);
     }
 }

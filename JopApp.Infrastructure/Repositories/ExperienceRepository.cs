@@ -26,7 +26,7 @@ namespace JopApp.Infrastructure.Repositories
 
         public async Task<Experience> GetExperienceByIdByUSerId(int userId, int id)
         {
-            return await context?.Experience?.FirstOrDefaultAsync(e => e.UserProfileId == userId && e.Id == id);
+            return await context.Experience?.FirstOrDefaultAsync(e => e.UserProfileId == userId && e.Id == id);
         }
     }
 }

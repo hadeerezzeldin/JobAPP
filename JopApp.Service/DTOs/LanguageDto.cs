@@ -14,5 +14,6 @@ namespace JopApp.Service.DTOs
      
         public string Name { get; set; }
         public string? ProficiencyLevel { get; set; }
+        public int userId { get; set; }
     }
 }
