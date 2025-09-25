@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
+using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -17,11 +18,13 @@ namespace JopApp.Service.Services
     {
         private readonly IUnitOfWork work;
         private readonly ILogger<ExperienceService> log;
+        private readonly CurrentUser current;
 
-        public ExperienceService(IUnitOfWork work, ILogger<ExperienceService> log)
+        public ExperienceService(IUnitOfWork work, ILogger<ExperienceService> log , CurrentUser current)
         {
             this.work = work;
             this.log = log;
+            this.current = current;
         }
 
       
@@ -29,7 +32,8 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var data = await work.Experience.GetAllAsync();
+                var userProfile = await current.GetCurrentUser();
+                var data = await work.Experience.GetAllExperienceByUSerIdAsync(userProfile.Id);
 
                 return data.Select(e => new ExperienceDto
                 {
@@ -40,6 +44,7 @@ namespace JopApp.Service.Services
                     Position = e.Position,
                     StartDate = e.StartDate,
                     EndDate = e.EndDate,
+                    userId = e.UserProfileId,
                 }).ToList() ?? new List<ExperienceDto>();
             }
             catch (Exception ex)
@@ -52,7 +57,7 @@ namespace JopApp.Service.Services
         {
             try
             {
-             
+             var userProfile = await current.GetCurrentUser();
                 Experience newExperience = new Experience()
                 {
                     Title = addExperienceDto.Title,
@@ -60,7 +65,8 @@ namespace JopApp.Service.Services
                     CompanyName = addExperienceDto.CompanyName,
                     Position = addExperienceDto.Position,
                     StartDate = addExperienceDto.StartDate,
-                    EndDate = addExperienceDto.EndDate
+                    EndDate = addExperienceDto.EndDate,
+                    UserProfileId = userProfile.Id
 
                 };
                 await work.Experience.AddAsync(newExperience);
@@ -79,26 +85,30 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var experience = await work.Experience.GetByIdAsync(id);
-                if(experience == null)
-                {
+                var userProfile = await current.GetCurrentUser();
+                var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
+                if (experience == null)
                     return null;
-                }
+                if (experience.UserProfileId != userProfile.Id)
+                    throw new UnauthorizedAccessException("You are not allowed to access this Experience record");
                 else
                 {
                     return new ExperienceDto()
                     {
+                        Id = experience.Id,
                         Title = experience.Title,
-                        CompanyName =experience.CompanyName,
+                        CompanyName = experience.CompanyName,
                         Position = experience.Position,
                         StartDate = experience.StartDate,
-                        EndDate = experience.EndDate
+                        EndDate = experience.EndDate,
+                        Description = experience.Description,
+                        userId = experience.UserProfileId,
                     };
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-
+                log.LogError(ex, "Error During Get Experience");
                 throw;
             }
         }
@@ -107,18 +117,18 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var entity = await work.Experience.GetByIdAsync(id);
+                var userProfile = await current.GetCurrentUser();
+                var entity = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
                 if (entity == null)
-                {
                     throw new KeyNotFoundException("This Experience Not Found");
-                }
+                if (entity.UserProfileId != userProfile.Id)
+                    throw new UnauthorizedAccessException("You are not allowed to delete this Experience record");
                 await work.Experience.DeleteAsync(id);
                 await work.SaveAsync();
             }
             catch (Exception ex)
             {
                 log.LogError(ex,"Error During Delete Experience");
-
                 throw;
             }
         }
@@ -127,21 +137,21 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var experience = await work.Experience.GetByIdAsync(id);
-                if (experience == null)
-                {
-                    throw new KeyNotFoundException("This Experience Not  Found");
-                }
-                Experience updatedExperience = new Experience()
-                {
-                    CompanyName = updateRequest.CompanyName,
-                    Title = updateRequest.Title,
-                    Position = updateRequest.Position,
-                    StartDate = updateRequest.StartDate,
-                    EndDate = updateRequest.EndDate,
+                var userProfile = await current.GetCurrentUser();
 
-                };
-                await work.Experience.UpdateAsync(updatedExperience);
+                var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
+                if (experience == null)
+                    throw new KeyNotFoundException("This Experience Not  Found");
+                
+                experience.CompanyName = updateRequest.CompanyName;
+                experience.Title = updateRequest.Title;
+                experience.Position = updateRequest.Position;
+                experience.Description = updateRequest.Description;
+                experience.StartDate = updateRequest.StartDate;
+                experience.EndDate = updateRequest.EndDate;
+             
+
+                await work.Experience.UpdateAsync(experience);
                 await work.SaveAsync();
             }
             catch (Exception ex)

@@ -99,9 +99,9 @@ namespace JobAPP.API.Controllers
         {
             try
             {
-                var entity = await service.GetById(id);
-                if (entity == null)
-                    return NotFound($"There is No Education with Id={id}");
+                //var entity = await service.GetById(id);
+                //if (entity == null)
+                //    return NotFound($"There is No Education with Id={id}");
                 await service.DeleteEducationAsync(id);
                 return Ok(new { message = "Deleted Success" });
             }
