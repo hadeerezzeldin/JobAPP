@@ -109,7 +109,7 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task UpdateOrganization(int id, OrganizationDto updteRequest)
+        public async Task UpdateOrganization(int id, UpdateOrganizationDto updteRequest)
         {
             var userProfile = await current.GetCurrentUser();
 

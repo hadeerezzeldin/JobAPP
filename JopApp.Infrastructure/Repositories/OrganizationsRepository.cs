@@ -26,7 +26,7 @@ namespace JopApp.Infrastructure.Repositories
 
         public async Task<Organizations> GetOrganizationByIdByUSerId(int userId, int id)
         {
-            return await context?.Organizations?.FirstOrDefaultAsync(o => o.UserProfileId == userId && o.Id == id);
+            return await context.Organizations?.FirstOrDefaultAsync(o => o.UserProfileId == userId && o.Id == id);
         }
     }
 }

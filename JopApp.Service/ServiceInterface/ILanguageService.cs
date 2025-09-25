@@ -14,6 +14,6 @@ namespace JopApp.Service.ServiceInterface
 
         Task<LanguageDto> GetLanguageById(int id);
         Task Delete(int id);
-        Task Update(int id, LanguageDto lang);
+        Task Update(int id,UpdateLanguageDto lang);
     }
 }

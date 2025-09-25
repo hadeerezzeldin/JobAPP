@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Domain.Interfaces;
+using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -16,11 +17,13 @@ namespace JopApp.Service.Services
     {
         private readonly IUnitOfWork work;
         private readonly ILogger<LanguagesService> log;
+        private readonly CurrentUser current;
 
-        public LanguagesService(IUnitOfWork work, ILogger<LanguagesService> log)
+        public LanguagesService(IUnitOfWork work, ILogger<LanguagesService> log, CurrentUser current)
         {
             this.work = work;
             this.log = log;
+            this.current = current;
         }
 
      
@@ -29,12 +32,14 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var result = await work.Languages.GetAllAsync();
+                var userProfile = await current.GetCurrentUser();
+                var result = await work.Languages.GetAllLanguagesByUSerIdAsync(userProfile.Id);
                 return result.Select(l => new LanguageDto
                 {
                     Id = l.Id,
                     Name = l.Name,
                     ProficiencyLevel = l.ProficiencyLevel,
+                    userId = l.UserProfileId,
 
                 }).ToList() ?? new List<LanguageDto>();
             }
@@ -54,11 +59,14 @@ namespace JopApp.Service.Services
             try
             {
                
+                var userProfile = await current.GetCurrentUser();
 
                 Languages newLanguage = new Languages()
                 {
+                    
                     Name = addLanguageDto.Name,
                     ProficiencyLevel= addLanguageDto.ProficiencyLevel,
+                    UserProfileId = userProfile.Id,
 
                 };
                 await work.Languages.AddAsync(newLanguage);
@@ -75,13 +83,16 @@ namespace JopApp.Service.Services
 
         public async Task<LanguageDto> GetLanguageById(int id)
         {
-           var result = await work.Languages.GetByIdAsync(id);
+            var userProfile = await current.GetCurrentUser();
+            var result = await work.Languages.GetLanguagesByIdByUSerId(userProfile.Id, id);
             if (result == null)
                 return null;
             return new LanguageDto()
             {
+                Id=result.Id,
                 Name = result.Name,
                 ProficiencyLevel = result.ProficiencyLevel,
+                userId = result.UserProfileId,
             };
         }
 
@@ -89,9 +100,10 @@ namespace JopApp.Service.Services
         {
             try
             {
-                var entity = await GetLanguageById(id);
+                var userProfile = await current.GetCurrentUser();
+                var entity = await work.Languages.GetLanguagesByIdByUSerId(userProfile.Id, id);
                 if (entity == null)
-                    return;
+                    return ;
                 await work.Languages.DeleteAsync(id);
                 await work.SaveAsync();
             }
@@ -105,27 +117,26 @@ namespace JopApp.Service.Services
 
         }
 
-        public async Task Update(int id,LanguageDto updateRequest)
+        public async Task Update(int id,UpdateLanguageDto updateRequest)
         {
             try
             {
-                await GetLanguageById(id);
+                var userProfile = await current.GetCurrentUser();
+                var exisitingLanguage = await work.Languages.GetLanguagesByIdByUSerId(userProfile.Id, id);
+                
                 if (updateRequest == null)
                     return;
-                Languages updtedLAnguage = new Languages()
-                {
-                    Id = updateRequest.Id,
+                exisitingLanguage.Id = updateRequest.Id;
+                exisitingLanguage.Name = updateRequest.Name;
+                exisitingLanguage.ProficiencyLevel = updateRequest.ProficiencyLevel;
+                exisitingLanguage.UserProfileId = userProfile.Id;
 
-                    Name = updateRequest.Name,
-                    ProficiencyLevel = updateRequest.ProficiencyLevel,
-                };
-                await work.Languages.UpdateAsync(updtedLAnguage);
+                await work.Languages.UpdateAsync(exisitingLanguage);
                 await work.SaveAsync();
             }
             catch (Exception ex)
             {
                 log.LogError("Error During Update Language",ex);
-
 
                 throw;
             }

@@ -83,7 +83,7 @@ namespace JobAPP.API.Controllers
             }
         }
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateOrganization(int id, OrganizationDto updateOrganizationDto)
+        public async Task<IActionResult> UpdateOrganization(int id, UpdateOrganizationDto updateOrganizationDto)
         {
             try
             {
