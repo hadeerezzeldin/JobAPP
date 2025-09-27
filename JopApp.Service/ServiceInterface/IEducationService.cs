@@ -12,9 +12,9 @@ namespace JopApp.Service.ServiceInterface
     public interface IEducationService
     {
       Task<List<EducationDto>> GetAllEducationsAsync();
-        Task AddEducationAsync(AddEductionDto edto);
+        Task<Education> AddEducationAsync(AddEductionDto edto);
         Task<EducationDto> GetById(int id);
-        Task UpdateEducationAsync(int id,UpdateEductionDto edto);
+        Task<Education> UpdateEducationAsync(int id,UpdateEductionDto edto);
         Task DeleteEducationAsync(int id);
     }
 }

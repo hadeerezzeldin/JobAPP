@@ -11,9 +11,9 @@ namespace JopApp.Service.ServiceInterface
     public interface IExperienceService
     {
         Task<List<ExperienceDto>> GetAll();
-        Task AddExperience(AddExperienceDto dto);
+        Task<Experience> AddExperience(AddExperienceDto dto);
         Task<ExperienceDto> GetById(int id);
         Task DeleteExperience(int id);
-        Task Update(int id,UpdateExperienceDto udto);
+        Task<Experience> Update(int id,UpdateExperienceDto udto);
     }
 }

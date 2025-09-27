@@ -11,6 +11,7 @@ using JopApp.Domain.Interfaces;
 using JopApp.Infrastructure.DBContext;
 using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
+using JopApp.Service.Mapping;
 using JopApp.Service.ServiceInterface;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -45,18 +46,21 @@ namespace JopApp.Service.Services
             {
                 var userProfile = await current.GetCurrentUser();
                 var result = await work.Education.GetAllEducationByUSerIdAsync(userProfile.Id);
-                return result.Select(e => new EducationDto
-                {
-                    Id = e.Id,
-                    SchoolName = e.SchoolName,
-                    FieldOfStudy = e.FieldOfStudy,
-                    Degree = e.Degree,
-                    Description = e.Description,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate,
-                    userId = e.UserProfileId,
+                //return result.Select(e => new EducationDto
+                //{
+                //    Id = e.Id,
+                //    SchoolName = e.SchoolName,
+                //    FieldOfStudy = e.FieldOfStudy,
+                //    Degree = e.Degree,
+                //    Description = e.Description,
+                //    StartDate = e.StartDate,
+                //    EndDate = e.EndDate,
+                //    userId = e.UserProfileId,
 
-                }).ToList()?? new List<EducationDto>();
+                //}).ToList()?? new List<EducationDto>();
+
+            //mapping with extension 
+            return result.Select(e=>e.ToGetDto()).ToList() ?? new List<EducationDto>();
 
             }
             catch (Exception ex)
@@ -67,7 +71,7 @@ namespace JopApp.Service.Services
         }
 
 
-        public async Task AddEducationAsync(AddEductionDto addEductionDto)
+        public async Task<Education> AddEducationAsync(AddEductionDto addEductionDto)
         {
             try
             {
@@ -75,20 +79,24 @@ namespace JopApp.Service.Services
                 //var userId = httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 //var userProfile = await context.UserProfile.FirstOrDefaultAsync(u=>u.userId == userId);
                 var userProfile = await current.GetCurrentUser();
-                Education newEducation = new Education()
-                {
+                //Education newEducation = new Education()
+                //{
                   
-                    SchoolName = addEductionDto.SchoolName,
-                    FieldOfStudy = addEductionDto.FieldOfStudy,
-                    Degree = addEductionDto.Degree,
-                    Description = addEductionDto.Description,
-                    StartDate = addEductionDto.StartDate,
-                    EndDate = addEductionDto.EndDate,
-                    UserProfileId = userProfile.Id
+                //    SchoolName = addEductionDto.SchoolName,
+                //    FieldOfStudy = addEductionDto.FieldOfStudy,
+                //    Degree = addEductionDto.Degree,
+                //    Description = addEductionDto.Description,
+                //    StartDate = addEductionDto.StartDate,
+                //    EndDate = addEductionDto.EndDate,
+                //    UserProfileId = userProfile.Id
 
-                };
-                    await  work.Education.AddAsync(newEducation);
+                //};
+
+                var newEducation = addEductionDto.ToEntity();
+                newEducation.UserProfileId = userProfile.Id;
+                await  work.Education.AddAsync(newEducation);
                     await work.SaveAsync();
+                return newEducation;
             }
             catch (Exception ex)
             {
@@ -109,17 +117,19 @@ namespace JopApp.Service.Services
 
               if(result == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
-                return new EducationDto
-                {
-                    Id = result.Id,
-                    SchoolName = result.SchoolName,
-                    FieldOfStudy = result.FieldOfStudy,
-                    Degree = result.Degree,
-                    Description = result.Description,
-                    StartDate = result.StartDate,
-                    EndDate = result.EndDate,
-                    userId = result.UserProfileId,
-                };
+                //return new EducationDto
+                //{
+                //    Id = result.Id,
+                //    SchoolName = result.SchoolName,
+                //    FieldOfStudy = result.FieldOfStudy,
+                //    Degree = result.Degree,
+                //    Description = result.Description,
+                //    StartDate = result.StartDate,
+                //    EndDate = result.EndDate,
+                //    userId = result.UserProfileId,
+                //};
+
+              return result.ToGetDto();
             }
             catch (Exception ex)
             {
@@ -129,7 +139,7 @@ namespace JopApp.Service.Services
 
         }
 
-        public async Task UpdateEducationAsync(int id, UpdateEductionDto updateRequest)
+        public async Task<Education> UpdateEducationAsync(int id, UpdateEductionDto updateRequest)
         {
             try
             {
@@ -140,18 +150,22 @@ namespace JopApp.Service.Services
                 if (existingEducation == null)
                     throw new KeyNotFoundException($"Education with Id {id} not found.");
 
-                existingEducation.Id = updateRequest.Id;
-                  existingEducation.SchoolName = updateRequest.SchoolName;
-                    existingEducation.FieldOfStudy = updateRequest.FieldOfStudy;
-                    existingEducation.Degree = updateRequest.Degree;
-                    existingEducation.Description = updateRequest.Description;
-                    existingEducation.StartDate = updateRequest.StartDate;
-                    existingEducation.EndDate = updateRequest.EndDate;
-                existingEducation.UserProfileId = userProfile.Id;
+                //existingEducation.Id = updateRequest.Id;
+                //existingEducation.SchoolName = updateRequest.SchoolName;
+                //existingEducation.FieldOfStudy = updateRequest.FieldOfStudy;
+                //existingEducation.Degree = updateRequest.Degree;
+                //existingEducation.Description = updateRequest.Description;
+                //existingEducation.StartDate = updateRequest.StartDate;
+                //existingEducation.EndDate = updateRequest.EndDate;
+                //existingEducation.UserProfileId = userProfile.Id;
 
+
+                existingEducation.ToUpdateDto(updateRequest);
                 await  work.Education.UpdateAsync(existingEducation);
                 await work.SaveAsync();
+                return existingEducation;
             }
+           
             catch (Exception ex)
             {
                 log.LogError(ex, "Error During Update Education");
