@@ -1,7 +1,9 @@
-﻿using JopApp.Domain.Interfaces;
+﻿using System.Linq;
+using JopApp.Domain.Interfaces;
 using JopApp.Infrastructure.DBContext;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -30,68 +32,90 @@ namespace JobAPP.API.Controllers
           
 
             var result = await service.GetAllEducationsAsync();
-            if (result == null || !result.Any())
-                return NotFound("There is No Education");
-            return Ok(result);
+           if(!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Education" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Get All Educations", deatils = result.Errors });
+            }
+            return Ok(result.Data);
 
         }
 
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            try
-            {
-                var result = await service.GetById(id);
-                if (result == null)
-                    return NotFound($"There is No Education with Id={id}");
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException exx)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "Error Occured During GetByID", deatils = ex.Message });
-
-
-            }
+            var result = await service.GetById(id);
+                if (!result.IsSuccess)
+                {
+                    if (result.Errors.Contains(ErrorTypes.NotFound))
+                    {
+                        return NotFound(new { message = "There is No Education" });
+                    }
+                    if (result.Errors.Contains(ErrorTypes.ValidationError))
+                    {
+                        return Unauthorized();
+                    }
+                    return StatusCode(500, new { message = "Error Occured During Get All Educations", deatils = result.Errors });
+                }
+                return Ok(result.Data);
+            
+         
         }
         [Authorize]
         [HttpPost("Add")]
         public async Task<IActionResult> AddEducation([FromBody]AddEductionDto addEductionDto)
         {
           
-            if (addEductionDto == null)
-                return BadRequest("Education data is null");
-            await service.AddEducationAsync(addEductionDto);
-            return Ok(addEductionDto);
+            //if (addEductionDto == null)
+            //    return BadRequest("Education data is null");
+           var result = await service.AddEducationAsync(addEductionDto);
+            if (!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = "Invalid Data", details = result.Errors });
+                }
+                if(result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "User Not Found" });
+                }
+                return StatusCode(500, new { message = "Error Occured During Add Education", deatils = result.Errors });
+            }
+            return Ok(result.Data);
         }
         [Authorize]
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto updateEductionDto)
         {
-            try
-            {
-                if (updateEductionDto == null)
-                    return BadRequest("Uupdated Request should not be Null");
-                await service.UpdateEducationAsync(id, updateEductionDto);
-                return Ok(updateEductionDto);
+            
+                //if (updateEductionDto == null)
+                //    return BadRequest("Uupdated Request should not be Null");
+               var result = await service.UpdateEducationAsync(id, updateEductionDto);
+                if(!result.IsSuccess)
+                {
+                    if (result.Errors.Contains(ErrorTypes.ValidationError))
+                    {
+                        return BadRequest(new { message = "Invalid Data", details = result.Errors });
+                    }
+                    if (result.Errors.Contains(ErrorTypes.NotFound))
+                    {
+                        return NotFound(new { message = "User Not Found" });
+                    }
+                    return StatusCode(500, new { message = "Error Occured During Update Education", deatils = result.Errors });
+            }
+                return Ok(result.Data);
 
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                return Unauthorized(ex.Message);
-
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "Error Occured During Update", deatils = ex.Message });
-
-
-            }
-        }
+       
+            
+        
 
 
         [HttpDelete("Delete/{id}")]

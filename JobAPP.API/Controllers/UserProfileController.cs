@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,10 +25,21 @@ namespace JobAPP.API.Controllers
 
         public async Task<IActionResult> GetAllUsers()
         {
-            var users = await service.GetAllUsers();
-            if(users == null || users.Count == 0)
-                return NotFound();
-            return Ok(users);
+            var result = await service.GetAllUsers();
+            if (!result.IsSuccess)
+            {
+                if(result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound();
+                }
+                return StatusCode(500, new { message = "Error Occured During Get All Users", deatils = result.Errors });
+            }
+            
+            return Ok(result.Data);
         }
 
 
@@ -36,29 +48,43 @@ namespace JobAPP.API.Controllers
         [HttpGet("ById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var user = await service.GetUSerById(id);
-            if (user == null)
-           return NotFound();
-            return Ok(user);
+            var result = await service.GetUSerById(id);
+            if(!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No User" });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+
+                return StatusCode(500, new { message = "Error Occured During Get User By Id", deatils = result.Errors });
+            }
+            return Ok(result.Data);
         }
         [Authorize]
         [HttpPost("Add")]
         public async Task<IActionResult> AddUser([FromForm] AddUserProfileDto addUserProfileDto, IFormFile? profilePic, IFormFile? coverPhoto)
         {
-            try
+           
+                var result = await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
+                if(!result.IsSuccess)
             {
-                var user = await service.AddUser(addUserProfileDto, profilePic, coverPhoto);
-                if (user == null) return BadRequest();
-                return Ok(user);
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = "Validation Error", details = result.Errors });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Add User", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "Error Occured During Add", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+
+
         }
 
 
@@ -67,20 +93,26 @@ namespace JobAPP.API.Controllers
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateUser(int id,[FromForm] UserProfileDto userProfileDto)
         {
-            try
+          
+                var result = await service.UpdateUser(id, userProfileDto);
+                if(! result.IsSuccess)
             {
-                var user = await service.UpdateUser(id, userProfileDto);
-                if (user == null) return NotFound();
-                return Ok(user);
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No User" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = "Validation Error", details = result.Errors });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Update User", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException  ex)
-            {
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-               return BadRequest(ex.Message);
-            }
+                return Ok(result.Data);
+           
            
         }
         [Authorize]

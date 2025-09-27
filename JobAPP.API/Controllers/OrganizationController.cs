@@ -1,6 +1,7 @@
 ﻿
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -21,89 +22,95 @@ namespace JobAPP.API.Controllers
         [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
-            try
-            {
+          
                 var result = await service.GetAll();
-                if (result == null || !result.Any())
-                    return NotFound("There is No Organization");
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException ex)
+            if (!result.IsSuccess)
             {
-                return Unauthorized();
-                throw;
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Organization" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Get All Organizations", deatils = result.Errors });
             }
-            catch (Exception ex)
-            {
-
-              return StatusCode(500, new { message = "Error Occured During Get All Organizations", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+            
+         
         }
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            try
-            {
+           
                 var result = await service.GetOrganizationById(id);
-                if (result == null)
-                    return NotFound($"There is No Organization with Id={id}");
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException ex)
+            if (!result.IsSuccess)
             {
-                return Unauthorized();
-               
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Organization" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Get Organization By Id", deatils = result.Errors });
             }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Get Organization By Id", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+           
         }
 
         [HttpPost("Add")]
         public async Task<IActionResult> AddOrganization(AddOrganizationDto addOrganizationDto)
         {
-            try
+          
+             var result =   await service.AddOrganization(addOrganizationDto);
+            if (!result.IsSuccess)
             {
-                if (addOrganizationDto == null)
-                    return BadRequest("Organization data is null");
-                await service.AddOrganization(addOrganizationDto);
-                return Ok(addOrganizationDto);
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Organization" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Add Organization", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                return Unauthorized();
-                throw;
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Get Organization By Id", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+            
+        
         }
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateOrganization(int id, UpdateOrganizationDto updateOrganizationDto)
         {
-            try
-            {
-                if (updateOrganizationDto == null)
-                    return BadRequest("Uupdated Dto should not be Null");
-                await service.UpdateOrganization(id, updateOrganizationDto);
-                return Ok(updateOrganizationDto);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-
-               return Unauthorized();
            
-            }
-            catch (Exception ex)
+              var result=  await service.UpdateOrganization(id, updateOrganizationDto);
+            if (!result.IsSuccess)
             {
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Organization" });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = "Validation Error", details = result.Errors });
 
-                  return StatusCode(500, new { message = "Error Occured During Update Organization", deatils = ex.Message });
+                }
+                return StatusCode(500, new { message = "Error Occured During Update Organization", deatils = result.Errors });
             }
-        }
+                return Ok(result.Data);
+           
+
+           
+
+            }
+        
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {

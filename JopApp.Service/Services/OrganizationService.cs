@@ -9,6 +9,7 @@ using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.Mapping;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.Extensions.Logging;
 
 namespace JopApp.Service.Services
@@ -27,12 +28,23 @@ namespace JopApp.Service.Services
         }
 
       
-        public async Task<List<OrganizationDto>> GetAll()
+        public async Task<ResponseWrapper<List<OrganizationDto>>> GetAll()
         {
             try
             {
+                var response = new ResponseWrapper<List<OrganizationDto>>();
                 var userProfile = await  current.GetCurrentUser();
                 var result = await work.Organizations.GetAllOrganizationByUSerIdAsync(userProfile.Id);
+                if(result==null || result.Count == 0)
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
+                if(userProfile== null)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
                 //return result.Select(o => new OrganizationDto
                 //{
                 //    Id = o.Id,
@@ -43,7 +55,8 @@ namespace JopApp.Service.Services
                 //    //userId = o.UserProfileId,
 
                 //}).ToList() ?? new List<OrganizationDto>();
-                return result.Select(o => o.ToGetDto()).ToList() ?? new List<OrganizationDto>();
+               response.Data= result.Select(o => o.ToGetDto()).ToList() ?? new List<OrganizationDto>();
+                return response;
             }
             catch (Exception ex)
             {
@@ -53,10 +66,21 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task<OrganizationDto> GetOrganizationById(int id)
+        public async Task<ResponseWrapper<OrganizationDto>> GetOrganizationById(int id)
         {
+            var response = new ResponseWrapper<OrganizationDto>();
             var userProfile = await current.GetCurrentUser();   
             var data =await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
+            if (data == null)
+            {
+                response.Errors.Add(ErrorTypes.NotFound);
+                return response;
+            }
+            if(userProfile == null)
+            {
+                response.Errors.Add(ErrorTypes.Unauthorized);
+                return response;
+            }
             //return new OrganizationDto()
             //{
             //    Id = data.Id,
@@ -65,7 +89,8 @@ namespace JopApp.Service.Services
             //    StartDate = data.StartDate,
             //    EndDate = data.EndDate
             //};
-            return data.ToGetDto();
+           response.Data= data.ToGetDto();
+            return response;
         }
         public async Task DeleteOrganization(int id)
         {
@@ -86,13 +111,22 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task<Organizations> AddOrganization(AddOrganizationDto addOrganizationDto)
+        public async Task<ResponseWrapper<Organizations>> AddOrganization(AddOrganizationDto addOrganizationDto)
         {
             try
             {
+                var response = new ResponseWrapper<Organizations>();
                 var userProfile = await current.GetCurrentUser();
                 if (addOrganizationDto == null)
-                    throw new Exception("Organization Not Found");
+                 {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
+                if(userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 //Organizations newOrganization = new Organizations()
                 //{
 
@@ -106,7 +140,8 @@ namespace JopApp.Service.Services
                 newOrganization.UserProfileId = userProfile.Id;
                 await work.Organizations.AddAsync(newOrganization);
                 await work.SaveAsync();
-                return newOrganization;
+                 response.Data=newOrganization;
+                return response;
             }
             catch (Exception ex)
             {
@@ -115,10 +150,11 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task<Organizations> UpdateOrganization(int id, UpdateOrganizationDto updteRequest)
+        public async Task<ResponseWrapper<Organizations>> UpdateOrganization(int id, UpdateOrganizationDto updteRequest)
         {
             try
             {
+                var response = new ResponseWrapper<Organizations>();
                 var userProfile = await current.GetCurrentUser();
 
                 var organizzation = await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
@@ -136,7 +172,8 @@ namespace JopApp.Service.Services
 
                 await work.Organizations.UpdateAsync(organizzation);
                 await work.SaveAsync();
-                return organizzation;
+               response.Data=organizzation;
+                return response;
             }
             catch (Exception ex)
             {

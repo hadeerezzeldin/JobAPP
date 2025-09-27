@@ -1,5 +1,6 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using JopApp.Service.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -22,74 +23,89 @@ namespace JobAPP.API.Controllers
         public async Task<IActionResult> GetAll()
         {
             var result = await service.GetAll();
-            if (result == null || !result.Any())
-                return NotFound("No Languages Found");
-            return Ok(result);
+            if(!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Language" });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Get All Languages", deatils = result.Errors });
+            }
+
+            return Ok(result.Data);
         }
 
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetLanguageById(int id)
         {
-            try
-            {
                 var result = await service.GetLanguageById(id);
-                if (result == null)
-                    return NotFound("Language Not Found");
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Get Language By Id", deatils = ex.Message });
-            }
+                if (!result.IsSuccess)
+                {
+                    if (result.Errors.Contains(ErrorTypes.NotFound))
+                    {
+                        return NotFound(new { message = "There is No Language" });
+                    }
+                    if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                    {
+                        return Unauthorized();
+                    }
+                    return StatusCode(500, new { message = "Error Occured During Get Language By Id", deatils = result.Errors });
+                }
+              
+                return Ok(result.Data);
         }
 
         [HttpPost("Add")]
         public async Task<IActionResult> AddLanguage([FromBody] AddLanguageDto addLanguageDto)
         {
-            try
+            
+              var result=  await service.AddLanguage(addLanguageDto);
+            if (!result.IsSuccess)
             {
-                await service.AddLanguage(addLanguageDto);
-                if (addLanguageDto == null)
-                    return BadRequest(" Language Data Should not be null");
-                return Ok(addLanguageDto);
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Language" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new {message= "Validation Error,Should not be null", details = result.Errors });
+                }
+                return StatusCode(500, new { message = "Error Occured During Add Language", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException ex)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Add Language", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+            
+        
         }
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateLanguage(int id, [FromBody] UpdateLanguageDto updateLanguageDto)
         {
-            try
-            {
-                if (updateLanguageDto == null)
-                    return BadRequest("Request should not be null");
-                await service.Update(id, updateLanguageDto);
-                return Ok(updateLanguageDto);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                return Unauthorized();
-            }   
-            catch (Exception ex)
-            {
+            var result = await service.Update(id, updateLanguageDto);
 
-               return StatusCode(500, new { message = "Error Occured During Update Language", deatils = ex.Message });
+            if (!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No User" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = "Validation Error", details = result.Errors });
+                }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                return StatusCode(500, new { message = "Error Occured During Update User", deatils = result.Errors });
             }
+                return Ok(result.Data);
         }
+
+          
+       
 
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> DeleteLanguage(int id)

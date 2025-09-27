@@ -5,15 +5,16 @@ using System.Text;
 using System.Threading.Tasks;
 using JopApp.Domain.Entities;
 using JopApp.Service.DTOs;
+using JopApp.Service.ServiceResponse;
 
 namespace JopApp.Service.ServiceInterface
 {
     public interface IExperienceService
     {
-        Task<List<ExperienceDto>> GetAll();
-        Task<Experience> AddExperience(AddExperienceDto dto);
-        Task<ExperienceDto> GetById(int id);
+        Task<ResponseWrapper<List<ExperienceDto>>> GetAll();
+        Task<ResponseWrapper<Experience>> AddExperience(AddExperienceDto dto);
+        Task<ResponseWrapper<ExperienceDto>> GetById(int id);
         Task DeleteExperience(int id);
-        Task<Experience> Update(int id,UpdateExperienceDto udto);
+        Task<ResponseWrapper<Experience>> Update(int id,UpdateExperienceDto udto);
     }
 }

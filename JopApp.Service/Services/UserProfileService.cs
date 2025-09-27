@@ -10,6 +10,7 @@ using JopApp.Infrastructure.DBContext;
 using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.EntityFrameworkCore;
@@ -48,13 +49,20 @@ namespace JopApp.Service.Services
 
         //    return userProfile;
         //}
-        public async Task<List<UserProfileDto>> GetAllUsers()
+        public async Task<ResponseWrapper<List<UserProfileDto>>> GetAllUsers()
         {
-            
+
+            var response = new ResponseWrapper<List<UserProfileDto>>();
             var users = await work.UserProfile.GetAllUsersWithDetailsAsync();
             if(users == null )
-                return null;
-            return users.Select(u => new UserProfileDto
+            {
+                response.Errors.Add(ErrorTypes.NotFound);
+                return new ResponseWrapper<List<UserProfileDto>>()
+                {
+                    Errors = response.Errors
+                };
+            }
+           response.Data= users.Select(u => new UserProfileDto
             {
                 Id = u.Id,
                 FirstName = u.FirstName,
@@ -127,15 +135,19 @@ namespace JopApp.Service.Services
                     UploadedAt = u.UploadedAt
                 }).ToList(),
         }).ToList();
+            return response;
 
         }
 
-        public async Task<UserProfileDto> GetUSerById(int id)
+        public async Task<ResponseWrapper<UserProfileDto>> GetUSerById(int id)
         {
+            var response = new ResponseWrapper<UserProfileDto>();
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
             if (user == null)
-                return null;
-            return new UserProfileDto
+            {
+                response.Errors.Add(ErrorTypes.NotFound);
+            }
+           response.Data =new UserProfileDto
             {
                 Id = user.Id,
                 FirstName = user.FirstName,
@@ -209,13 +221,15 @@ namespace JopApp.Service.Services
                 }).ToList(),
 
             };
+            return response;
         }
 
 
-        public async Task<UserProfileDto> AddUser(AddUserProfileDto addUserProfileDto, IFormFile profilePhoto, IFormFile coverPhoto)
+        public async Task<ResponseWrapper<UserProfileDto>> AddUser(AddUserProfileDto addUserProfileDto, IFormFile profilePhoto, IFormFile coverPhoto)
         {
             try
             {
+                var response = new ResponseWrapper<UserProfileDto>();
                 string? ProfilePic = null;
                 string? CoverPhoto = null;
 
@@ -229,6 +243,11 @@ namespace JopApp.Service.Services
                 }
 
                 var userId = httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if(userId== null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 var newUser = new UserProfile()
                 {
                     FirstName = addUserProfileDto.FirstName,
@@ -298,7 +317,7 @@ namespace JopApp.Service.Services
                 };
                 await work.UserProfile.AddAsync(newUser);
                 await work.SaveAsync();
-                return new UserProfileDto
+                response.Data= new UserProfileDto
                 {
                     Id = newUser.Id,
                     FirstName = newUser.FirstName,
@@ -373,12 +392,11 @@ namespace JopApp.Service.Services
                         UploadedAt = u.UploadedAt
                     }).ToList(),
                 };
+                return response;
             }
             catch (Exception ex)
             {
                 log.LogError(ex, "Error During Add User");
-
-
                 throw;
             }
 
@@ -407,14 +425,23 @@ namespace JopApp.Service.Services
         }
 
 
-        public async Task<UserProfileDto> UpdateUser(int id, UserProfileDto updateUserProfileDto)
+        public async Task<ResponseWrapper<UserProfileDto>> UpdateUser(int id, UserProfileDto updateUserProfileDto)
         {
+            var response = new ResponseWrapper<UserProfileDto>();
 
             var user = await work.UserProfile.GetUserProfileByIdAsync(id);
-            if (user == null) return null;
+            if (user == null) 
+            {
+                response.Errors.Add(ErrorTypes.ValidationError);
+                return response;
+            }
+
             var userProfile = await current.GetCurrentUser();
             if (userProfile.Id != id )
-                throw new UnauthorizedAccessException("You are not authorized to update this profile.");
+            {
+                response.Errors.Add(ErrorTypes.Unauthorized);
+                return response;
+            }
 
             user.FirstName = updateUserProfileDto.FirstName;
             user.LastName = updateUserProfileDto.LastName;
@@ -682,7 +709,7 @@ namespace JopApp.Service.Services
 
 
             await work.SaveAsync();
-            return new UserProfileDto
+           response.Data= new UserProfileDto
             {
                 Id = user.Id,
                 FirstName = user.FirstName,
@@ -759,6 +786,7 @@ namespace JopApp.Service.Services
 
 
             };
+            return response;
 
         }
 

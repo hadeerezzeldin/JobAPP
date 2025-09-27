@@ -9,6 +9,7 @@ using JopApp.Infrastructure.Helper;
 using JopApp.Service.DTOs;
 using JopApp.Service.Mapping;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Logging;
@@ -28,14 +29,19 @@ namespace JopApp.Service.Services
             this.current = current;
         }
 
-      
-        public async Task<List<ExperienceDto>> GetAll()
+
+        public async Task<ResponseWrapper<List<ExperienceDto>>> GetAll()
         {
             try
             {
+                var response = new ResponseWrapper<List<ExperienceDto>>();
                 var userProfile = await current.GetCurrentUser();
                 var data = await work.Experience.GetAllExperienceByUSerIdAsync(userProfile.Id);
-
+                if (data == null || data.Count == 0)
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
                 //return data.Select(e => new ExperienceDto
                 //{
                 //    Id = e.Id,
@@ -48,7 +54,8 @@ namespace JopApp.Service.Services
                 //    userId = e.UserProfileId,
                 //}).ToList() ?? new List<ExperienceDto>();
 
-                return data.Select(ex=>ex.ToGetDto()).ToList()?? new List<ExperienceDto>(); 
+               response.Data =data.Select(ex=>ex.ToGetDto()).ToList()?? new List<ExperienceDto>();
+                return response;
             }
             catch (Exception ex)
             {
@@ -56,14 +63,21 @@ namespace JopApp.Service.Services
                 throw;
             }
         }
-        public async Task<Experience> AddExperience(AddExperienceDto addExperienceDto)
+        public async Task<ResponseWrapper<Experience>> AddExperience(AddExperienceDto addExperienceDto)
         {
             try
             {
+                var response= new ResponseWrapper<Experience>();
              var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 if (addExperienceDto == null)
                 {
-                    throw new ArgumentException("Invalid experience data.");
+                   response.Errors.Add(ErrorTypes.InternalServerError);
+                    return response;
                 }
                 //Experience newExperience = new Experience()
                 //{
@@ -80,7 +94,8 @@ namespace JopApp.Service.Services
                 newExperience.UserProfileId = userProfile.Id;
                 await work.Experience.AddAsync(newExperience);
                 await work.SaveAsync();
-                return newExperience;
+                 response.Data= newExperience;
+                return response;
             }
             catch (Exception ex)
             {
@@ -91,16 +106,22 @@ namespace JopApp.Service.Services
 
      
 
-        public async Task<ExperienceDto> GetById(int id)
+        public async Task<ResponseWrapper<ExperienceDto>> GetById(int id)
         {
             try
             {
+                var response = new ResponseWrapper<ExperienceDto>();
                 var userProfile = await current.GetCurrentUser();
                 var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
                 if (experience == null)
-                    return null;
+                 { 
+                    response.Errors.Add(ErrorTypes.NotFound);
+                }
                 if (experience.UserProfileId != userProfile.Id)
-                    throw new UnauthorizedAccessException("You are not allowed to access this Experience record");
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 else
                 {
                     //return new ExperienceDto()
@@ -114,7 +135,8 @@ namespace JopApp.Service.Services
                     //    Description = experience.Description,
                     //    userId = experience.UserProfileId,
                     //};
-                    return experience.ToGetDto();
+                    response.Data= experience.ToGetDto();
+                    return response;
                 }
             }
             catch (Exception ex)
@@ -144,16 +166,24 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task<Experience> Update(int id,UpdateExperienceDto updateRequest)
+        public async Task <ResponseWrapper<Experience>> Update(int id,UpdateExperienceDto updateRequest)
         {
             try
             {
+                var response = new ResponseWrapper<Experience>();
                 var userProfile = await current.GetCurrentUser();
 
                 var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
                 if (experience == null)
-                    throw new KeyNotFoundException("This Experience Not  Found");
-                
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                }
+                if(experience.UserProfileId != userProfile.Id)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
+
                 //experience.CompanyName = updateRequest.CompanyName;
                 //experience.Title = updateRequest.Title;
                 //experience.Position = updateRequest.Position;
@@ -166,7 +196,8 @@ namespace JopApp.Service.Services
 
                 await work.Experience.UpdateAsync(experience);
                 await work.SaveAsync();
-                return experience;
+               response.Data= experience;
+                return response;
             }
             catch (Exception ex)
             {
