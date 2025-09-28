@@ -43,12 +43,12 @@ namespace JopApp.Infrastructure.Helper
 
         }
 
-        public Task DeleteFilsAsync(string? relatibvePath)
+        public Task DeleteFileAsync(string? relativePath)
         {
-            if(string.IsNullOrEmpty(relatibvePath))
+            if(string.IsNullOrEmpty(relativePath))
                 return Task.CompletedTask;
             var webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-            var fullPath = Path.Combine(webRoot, relatibvePath);
+            var fullPath = Path.Combine(webRoot, relativePath);
             if(File.Exists(fullPath))
                 File.Delete(fullPath);
             return Task.CompletedTask;

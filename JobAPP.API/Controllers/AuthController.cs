@@ -57,11 +57,11 @@ namespace JobAPP.API.Controllers
                 ApplicationUser user = await userManager.FindByEmailAsync(loginDto.Email);
                 if (user == null)
                 {
-                    return BadRequest("Invalid Email");
+                    return BadRequest("Invalid Email Or Password");
                 }
                 bool found = await userManager.CheckPasswordAsync(user, loginDto.Password);
                 if (!found)
-                    return BadRequest("InCorrect Password");
+                    return BadRequest("Invalid Email Or Password");
 
                 //else
                 //design token
