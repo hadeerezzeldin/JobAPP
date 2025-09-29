@@ -39,11 +39,11 @@ namespace JopApp.Infrastructure.Helper
             using var stream = new FileStream (filePath, FileMode.Create);
             await file.CopyToAsync(stream, cancellationToken);
             return Path.Combine(FolderName, fileName).Replace("\\", "/");
-
+            
 
         }
 
-        public Task DeleteFileAsync(string? relativePath)
+        public Task DeleteFilsAsync(string? relativePath)
         {
             if(string.IsNullOrEmpty(relativePath))
                 return Task.CompletedTask;

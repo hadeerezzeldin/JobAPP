@@ -15,6 +15,8 @@ namespace JopApp.Domain.Entities
         public int UserProfileId { get; set; }
         [ForeignKey("UserProfileId")]
         public virtual UserProfile UserProfile { get; set; }
+        [MaxLength(2083)]
+
         public string Url { get; set; }
 
         public DateTime? UploadedAt { get; set; }
