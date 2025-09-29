@@ -96,7 +96,8 @@ namespace JopApp.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("CredentialUrl")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2083)
+                        .HasColumnType("nvarchar(2083)");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -273,7 +274,8 @@ namespace JopApp.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ProjectURL")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2083)
+                        .HasColumnType("nvarchar(2083)");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -308,7 +310,8 @@ namespace JopApp.Infrastructure.Migrations
 
                     b.Property<string>("Url")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2083)
+                        .HasColumnType("nvarchar(2083)");
 
                     b.Property<int>("UserProfileId")
                         .HasColumnType("int");

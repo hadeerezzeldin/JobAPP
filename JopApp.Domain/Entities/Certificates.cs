@@ -20,6 +20,8 @@ namespace JopApp.Domain.Entities
         public string Organization { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime? ExpirationDate { get; set; }
+        [MaxLength(2083)]
+
         public string? CredentialUrl { get; set; }
     }
 }

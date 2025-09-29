@@ -10,7 +10,7 @@ namespace JopApp.Domain.Interfaces
     public interface IFileSystem
     {
         Task<String> SaveFilesAsync(IFormFile file, string FolderName = "uploads", CancellationToken cancellationToken = default);
-        Task DeleteFilsAsync(string? relatibvePath);
+        Task DeleteFilsAsync(string? relativePath);
 
     }
 }

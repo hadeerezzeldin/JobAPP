@@ -17,5 +17,6 @@ namespace JopApp.Service.DTOs
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public string? Technologies { get; set; }
+        public int userId { get; set; }
     }
 }

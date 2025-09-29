@@ -17,6 +17,7 @@ namespace JopApp.Domain.Entities
         public virtual UserProfile UserProfile { get; set; }
         public string Title { get; set; }
         public string? Description { get; set; }
+        [MaxLength(2083)]
         public string? ProjectURL { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }

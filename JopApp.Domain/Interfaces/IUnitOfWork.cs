@@ -14,7 +14,7 @@ namespace JopApp.Domain.Interfaces
         IEducationRepository Education { get; }
         IExperiencesRepositories Experience { get; }
         IGenericRepository<Certificates> Certificates { get; }
-        IGenericRepository<Projects> Projects { get; }
+        IProjectsRepository Projects { get; }
        ILanguagesRepository Languages { get; }    
         IOrganizationRepository Organizations { get; }
 

@@ -10,5 +10,6 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IProjectsRepository : IGenericRepository<Projects>
     {
+        Task<List<Projects>> GetAllProjectsByUserIdAsync(int userId);
     }
 }
