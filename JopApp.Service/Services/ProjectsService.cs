@@ -87,11 +87,9 @@ namespace JopApp.Service.Services
                     response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
-                if (Uri.TryCreate(addProjectsDto.ProjectURL, UriKind.Absolute, out var uri)) ;
-                else
-                {
+                if (!Uri.TryCreate(addProjectsDto.ProjectURL, UriKind.Absolute, out var uri)) 
                     throw new ArgumentException("Invalid URL format", nameof(addProjectsDto.ProjectURL));
-                }
+               
                 //Manual Mapping
                 //Projects newProject = new Projects()
                 //{
@@ -108,15 +106,16 @@ namespace JopApp.Service.Services
 
                 await work.Projects.AddAsync(newProject);
                 await work.SaveAsync();
-                response.Data= new AddProjectsDto()
+                response.Data = new AddProjectsDto()
                 {
-                   Title = newProject.Title,
+                    Title = newProject.Title,
                     ProjectURL = newProject.ProjectURL,
                     Description = newProject.Description,
                     StartDate = newProject.StartDate,
                     EndDate = newProject.EndDate?.Date ?? DateTime.MinValue,
                     Technologies = newProject.Technologies
                 };
+
                 return response;
             
             }
@@ -126,6 +125,120 @@ namespace JopApp.Service.Services
                 throw;
             }
            
+        }
+
+        public async Task<ResponseWrapper<ProjectsDto>> GetProjectById(int id)
+        {
+            try
+            {
+                var response = new ResponseWrapper<ProjectsDto>();
+                var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
+                var result = await work.Projects.GetProjectByIdByUSerIdAsync(userProfile.Id, id);
+                if (result == null)
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
+                //response.Data = new ProjectsDto
+                //{
+                //    Id = result.Id,
+                //    Title = result.Title,
+                //    Description = result.Description,
+                //    ProjectURL = result.ProjectURL,
+                //    StartDate = result.StartDate,
+                //    EndDate = result.EndDate,
+                //    Technologies = result.Technologies,
+                //    userId = result.UserProfileId
+                //};
+                    response.Data=  result.ToGetDto();
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.LogError("Error During Get By ID", ex);
+                throw;
+            }
+
+
+        }
+
+        public async Task DeleteProject(int id)
+        {
+            try
+            {
+                var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                {
+                    throw new ArgumentNullException("UserProfile should not be null");
+                }
+                var project = await work.Projects.GetProjectByIdByUSerIdAsync(userProfile.Id, id);
+                if (project == null)
+                {
+                    throw new ArgumentNullException("There is No Project with this Id");
+                }
+                await work.Projects.DeleteAsync(id);
+                await work.SaveAsync();
+
+
+            }
+            catch (Exception ex)
+            {
+                log.LogError("Error During Delete Project", ex);
+                throw;
+            }
+        }
+
+        public async Task<ResponseWrapper<ProjectsDto>> UpdateProject(int id, UpdateProjectDto updateProjectDto)
+        {
+            try
+            {
+                var response = new ResponseWrapper<ProjectsDto>();
+                var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+
+                }
+                var existingProject = await work.Projects.GetProjectByIdByUSerIdAsync(userProfile.Id, id);
+                if (existingProject == null)
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
+                if(!Uri.TryCreate(updateProjectDto.ProjectURL, UriKind.Absolute, out var uri))
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
+                //existingProject.Id = updateProjectDto.Id;
+                //existingProject.Title = updateProjectDto.Title;
+                //existingProject.Description = updateProjectDto.Description;
+                //existingProject.ProjectURL = updateProjectDto.ProjectURL;
+                //existingProject.StartDate = updateProjectDto.StartDate;
+                //existingProject.EndDate = updateProjectDto.EndDate;
+                //existingProject.Technologies = updateProjectDto.Technologies;
+                //existingProject.UserProfileId = userProfile.Id;
+
+                existingProject.ToUpdateDto(updateProjectDto);
+                existingProject.UserProfileId = userProfile.Id;
+                await work.Projects.UpdateAsync(existingProject);
+                await work.SaveAsync();
+                //return existingProject.ToGetDto();
+                response.Data= existingProject.ToGetDto();
+                return response;
+
+            }
+            catch (Exception ex)
+            {
+                log.LogError("Error During Update", ex);
+                throw;
+            }
         }
     }
 }

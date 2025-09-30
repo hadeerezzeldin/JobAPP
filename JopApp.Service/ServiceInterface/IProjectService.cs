@@ -13,5 +13,8 @@ namespace JopApp.Service.ServiceInterface
     {
         Task <ResponseWrapper<AddProjectsDto>> AddAsync(AddProjectsDto addProjectsDto);
         Task<ResponseWrapper<List<ProjectsDto>>> GetAllProjects();
+        Task<ResponseWrapper<ProjectsDto>> GetProjectById(int id);
+        Task DeleteProject(int id); 
+        Task<ResponseWrapper<ProjectsDto>> UpdateProject(int id , UpdateProjectDto updateProjectDto);
     }
 }

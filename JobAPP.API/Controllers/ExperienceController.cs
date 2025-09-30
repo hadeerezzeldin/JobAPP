@@ -60,11 +60,9 @@ namespace JobAPP.API.Controllers
             }
                
                 return Ok(result.Data);
-
-            
-           
-
         }
+
+
         [HttpPost("Add")]
         public async Task<IActionResult> AddExperience(AddExperienceDto addExperienceDto)
         {
@@ -90,6 +88,8 @@ namespace JobAPP.API.Controllers
             
           
         }
+
+
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateExperience(int id, UpdateExperienceDto updateExperienceDto)
         {

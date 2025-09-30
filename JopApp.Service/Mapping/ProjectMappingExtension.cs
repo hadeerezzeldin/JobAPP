@@ -39,5 +39,18 @@ namespace JopApp.Service.Mapping
             };
         }
 
+        public static void ToUpdateDto(this Projects entity , UpdateProjectDto dto)
+        {
+            if (entity == null) return;
+            if (dto == null) return;
+            entity.Id = dto.Id;
+            entity.Title = dto.Title;
+            entity.Description = dto.Description;
+            entity.ProjectURL = dto.ProjectURL;
+            entity.StartDate = dto.StartDate;
+            entity.EndDate = dto.EndDate;
+            entity.Technologies = dto.Technologies;
+        }
+
     }
 }
