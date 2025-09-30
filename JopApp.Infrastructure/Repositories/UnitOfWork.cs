@@ -13,7 +13,7 @@ namespace JopApp.Infrastructure.Repositories
     {
         private readonly JobAppContext context;
         private  IUserProfileRepository userProfileRepository;
-        private  IGenericRepository<Resume> resumeRepository;
+        private  IResumeRepository resumeRepository;
         private  IExperiencesRepositories experienceRepository;
         private IEducationRepository educationRepository;
         private  IGenericRepository<Certificates> certificatesRepository;
@@ -32,7 +32,7 @@ namespace JopApp.Infrastructure.Repositories
 
        public ILanguagesRepository Languages => languagesRepository ??= new LanguagesRepository(context);
 
-        public IGenericRepository<Resume> Resume => resumeRepository??= new GenericRepository<Resume>(context);
+        public IResumeRepository Resume => resumeRepository??= new ResumeRepository(context);
         public IGenericRepository<Certificates> Certificates => certificatesRepository??= new GenericRepository<Certificates>(context);
         public IProjectsRepository Projects => projectsRepository??= new ProjectRepository(context);
 

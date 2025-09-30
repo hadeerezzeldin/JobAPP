@@ -13,5 +13,6 @@ namespace JopApp.Service.DTOs
         public int Id { get; set; }
         public string Url { get; set; }
         public DateTime? UploadedAt { get; set; }
+        public int userId { get; set; }
     }
 }

@@ -9,5 +9,8 @@ namespace JopApp.Domain.Interfaces
 {
     public interface IResumeRepository : IGenericRepository<Resume>
     {
+        Task<List<Resume>> GetAllResumesByUserIdAsync(int userId);
+        Task<Resume> GetResumeByIdByUserIdAsync(int userId, int id);
+
     }
 }

@@ -10,7 +10,7 @@ namespace JopApp.Domain.Interfaces
     public interface IUnitOfWork : IDisposable
     {
         IUserProfileRepository UserProfile {  get; }
-        IGenericRepository<Resume> Resume { get; }
+        IResumeRepository Resume { get; }
         IEducationRepository Education { get; }
         IExperiencesRepositories Experience { get; }
         IGenericRepository<Certificates> Certificates { get; }
