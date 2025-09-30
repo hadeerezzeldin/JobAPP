@@ -23,5 +23,10 @@ namespace JopApp.Infrastructure.Repositories
         {
            return await context.Projects.Where(p=>p.UserProfileId == userId).ToListAsync();
         }
+
+        public async Task<Projects> GetProjectByIdByUSerIdAsync(int userId, int id)
+        {
+            return await context.Projects.FirstOrDefaultAsync(p => p.UserProfileId == userId && p.Id == id);
+        }
     }
 }
