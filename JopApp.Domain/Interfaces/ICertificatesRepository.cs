@@ -9,5 +9,7 @@ namespace JopApp.Domain.Interfaces
 {
     public interface ICertificatesRepository : IGenericRepository<Certificates>
     {
+        Task<List<Certificates>> GetAllCertificatesByResumeId(int userId);
+        Task<Certificates> GetCertificateByIdUserId(int userId, int id);
     }
 }

@@ -17,5 +17,6 @@ namespace JopApp.Service.DTOs
         public DateTime IssueDate { get; set; }
         public DateTime? ExpirationDate { get; set; }
         public string? CredentialUrl { get; set; }
+        public int userId { get; set; }
     }
 }
