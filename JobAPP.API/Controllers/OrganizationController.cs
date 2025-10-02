@@ -30,7 +30,7 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Organization" });
                 }
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
@@ -51,7 +51,7 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Organization" });
                 }
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
@@ -68,14 +68,15 @@ namespace JobAPP.API.Controllers
              var result =   await service.AddOrganization(addOrganizationDto);
             if (!result.IsSuccess)
             {
-                if (result.Errors.Contains(ErrorTypes.NotFound))
-                {
-                    return NotFound(new { message = "There is No Organization" });
-                }
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest("Organization Data is required,Should not be null");
+                }
+               
                 return StatusCode(500, new { message = "Error Occured During Add Organization", deatils = result.Errors });
             }
                 return Ok(result.Data);
@@ -89,14 +90,15 @@ namespace JobAPP.API.Controllers
               var result=  await service.UpdateOrganization(id, updateOrganizationDto);
             if (!result.IsSuccess)
             {
-                if (result.Errors.Contains(ErrorTypes.NotFound))
-                {
-                    return NotFound(new { message = "There is No Organization" });
-                }
                 if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Organization" });
+                }
+               
                 if (result.Errors.Contains(ErrorTypes.ValidationError))
                 {
                     return BadRequest(new { message = "Validation Error", details = result.Errors });
@@ -116,6 +118,8 @@ namespace JobAPP.API.Controllers
         {
             try
             {
+                if (id == null)
+                    return BadRequest($"There is No Organization with this {id}");
                 await service.DeleteOrganization(id);
                 return Ok(new { message = "Deleted Success" });
             }

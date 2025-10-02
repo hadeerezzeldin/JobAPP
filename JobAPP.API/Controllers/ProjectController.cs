@@ -26,14 +26,15 @@ namespace JobAPP.API.Controllers
               var result = await service.GetAllProjects();
             if (!result.IsSuccess)
             {
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
-                {
-                    return BadRequest(new { message = " User ID Should not be null", deatils = result.Errors });
-                }
                 if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound();
+                }
+              
                 return StatusCode(500, new { message = "Error Occured During Get All Project", deatils = result.Errors });
             }
                 return Ok(result.Data);
@@ -49,6 +50,10 @@ namespace JobAPP.API.Controllers
                 if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest("Invalid Data");
                 }
                 if (result.Errors.Contains(ErrorTypes.NotFound))
                 {
@@ -67,14 +72,15 @@ namespace JobAPP.API.Controllers
                 var result = await service.AddAsync(addProjectsDto);
             if (!result.IsSuccess)
             {
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
-                {
-                    return BadRequest(new { message = " Project Data Should not be null", deatils = result.Errors });
-                }
                 if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = " Project Data Should not be null", deatils = result.Errors });
+                }
+               
                 return StatusCode(500, new { message = "Error Occured During Add Project", deatils = result.Errors });
             }
                 return Ok(result.Data);
@@ -116,7 +122,7 @@ namespace JobAPP.API.Controllers
             {
                 if (id == null)
                 {
-                    return BadRequest("There is No Project with this id");
+                    return BadRequest($"There is No Project with this {id}");
                 }
                 await service.DeleteProject(id);
                 return Ok(new { message = "Project Deleted Successfully" });

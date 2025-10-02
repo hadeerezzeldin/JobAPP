@@ -14,7 +14,7 @@ namespace JopApp.Service.ServiceInterface
         Task<ResponseWrapper<List<OrganizationDto>>> GetAll();
         Task<ResponseWrapper<OrganizationDto>> GetOrganizationById(int id);
         Task DeleteOrganization(int id);
-        Task<ResponseWrapper<Organizations>> AddOrganization(AddOrganizationDto dto);
-        Task<ResponseWrapper<Organizations>> UpdateOrganization(int id, UpdateOrganizationDto org);
+        Task<ResponseWrapper<OrganizationDto>> AddOrganization(AddOrganizationDto dto);
+        Task<ResponseWrapper<OrganizationDto>> UpdateOrganization(int id, UpdateOrganizationDto org);
     }
 }

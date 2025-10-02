@@ -36,7 +36,6 @@ namespace JopApp.Service.Mapping
         {
             if (entity == null || dto == null)
                 return;
-          entity.Id = dto.Id;
             entity.Name = dto.Name;
             entity.Description = dto.Description;
             entity.StartDate = dto.StartDate;

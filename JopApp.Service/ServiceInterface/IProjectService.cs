@@ -11,7 +11,7 @@ namespace JopApp.Service.ServiceInterface
 {
     public  interface IProjectService
     {
-        Task <ResponseWrapper<AddProjectsDto>> AddAsync(AddProjectsDto addProjectsDto);
+        Task <ResponseWrapper<ProjectsDto>> AddAsync(AddProjectsDto addProjectsDto);
         Task<ResponseWrapper<List<ProjectsDto>>> GetAllProjects();
         Task<ResponseWrapper<ProjectsDto>> GetProjectById(int id);
         Task DeleteProject(int id); 

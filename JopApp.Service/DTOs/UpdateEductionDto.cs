@@ -8,7 +8,7 @@ using JopApp.Domain.Entities;
 
 namespace JopApp.Service.DTOs
 {
-    public class UpdateEductionDto
+    public record UpdateEductionDto
     {
         public int Id { get; set; }
         public string SchoolName { get; set; }

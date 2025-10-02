@@ -71,11 +71,11 @@ namespace JopApp.Service.Services
             }
         }
 
-        public async Task<ResponseWrapper<AddProjectsDto>> AddAsync(AddProjectsDto addProjectsDto)
+        public async Task<ResponseWrapper<ProjectsDto>> AddAsync(AddProjectsDto addProjectsDto)
         {
             try
             {
-                var response = new ResponseWrapper<AddProjectsDto>();
+                var response = new ResponseWrapper<ProjectsDto>();
                 var userProfile = await current.GetCurrentUser();
                 if(userProfile == null)
                 {
@@ -87,8 +87,11 @@ namespace JopApp.Service.Services
                     response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
-                if (!Uri.TryCreate(addProjectsDto.ProjectURL, UriKind.Absolute, out var uri)) 
-                    throw new ArgumentException("Invalid URL format", nameof(addProjectsDto.ProjectURL));
+                if (!Uri.TryCreate(addProjectsDto.ProjectURL, UriKind.Absolute, out var uri))
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
                
                 //Manual Mapping
                 //Projects newProject = new Projects()
@@ -106,22 +109,22 @@ namespace JopApp.Service.Services
 
                 await work.Projects.AddAsync(newProject);
                 await work.SaveAsync();
-                response.Data = new AddProjectsDto()
-                {
-                    Title = newProject.Title,
-                    ProjectURL = newProject.ProjectURL,
-                    Description = newProject.Description,
-                    StartDate = newProject.StartDate,
-                    EndDate = newProject.EndDate?.Date ?? DateTime.MinValue,
-                    Technologies = newProject.Technologies
-                };
-
+                //response.Data = new AddProjectsDto()
+                //{
+                //    Title = newProject.Title,
+                //    ProjectURL = newProject.ProjectURL,
+                //    Description = newProject.Description,
+                //    StartDate = newProject.StartDate,
+                //    EndDate = newProject.EndDate?.Date ?? DateTime.MinValue,
+                //    Technologies = newProject.Technologies
+                //};
+                response.Data = newProject.ToGetDto();
                 return response;
             
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Add Projects");
+                log.LogError(ex.Message, "Error During Add Projects");
                 throw;
             }
            
@@ -160,7 +163,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Get By ID", ex);
+                log.LogError("Error During Get By ID", ex.Message);
                 throw;
             }
 
@@ -188,7 +191,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Delete Project", ex);
+                log.LogError("Error During Delete Project", ex.Message);
                 throw;
             }
         }
@@ -209,6 +212,11 @@ namespace JopApp.Service.Services
                 if (existingProject == null)
                 {
                     response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
+                if(updateProjectDto.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
                 if(!Uri.TryCreate(updateProjectDto.ProjectURL, UriKind.Absolute, out var uri))
@@ -236,7 +244,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Update", ex);
+                log.LogError("Error During Update", ex.Message);
                 throw;
             }
         }

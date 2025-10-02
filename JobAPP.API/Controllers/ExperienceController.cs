@@ -52,7 +52,7 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Experience" });
                 }
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }

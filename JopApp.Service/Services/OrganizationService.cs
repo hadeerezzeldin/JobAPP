@@ -42,7 +42,7 @@ namespace JopApp.Service.Services
                 }
                 if(userProfile== null)
                 {
-                    response.Errors.Add(ErrorTypes.ValidationError);
+                    response.Errors.Add(ErrorTypes.Unauthorized);
                     return response;
                 }
                 //return result.Select(o => new OrganizationDto
@@ -60,7 +60,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "An error occurred while retrieving organizations.");
+                log.LogError(ex.Message, "An error occurred while retrieving organizations.");
 
                 throw;
             }
@@ -68,35 +68,46 @@ namespace JopApp.Service.Services
 
         public async Task<ResponseWrapper<OrganizationDto>> GetOrganizationById(int id)
         {
-            var response = new ResponseWrapper<OrganizationDto>();
-            var userProfile = await current.GetCurrentUser();   
-            var data =await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
-            if (data == null)
+            try
             {
-                response.Errors.Add(ErrorTypes.NotFound);
+                var response = new ResponseWrapper<OrganizationDto>();
+                var userProfile = await current.GetCurrentUser();
+                var data = await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
+                if (data == null)
+                {
+                    response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
+                }
+                if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
+                //return new OrganizationDto()
+                //{
+                //    Id = data.Id,
+                //    Name = data.Name,
+                //    Description = data.Description,
+                //    StartDate = data.StartDate,
+                //    EndDate = data.EndDate
+                //};
+                response.Data = data.ToGetDto();
                 return response;
             }
-            if(userProfile == null)
+            catch (Exception ex)
             {
-                response.Errors.Add(ErrorTypes.Unauthorized);
-                return response;
+                log.LogError("Error During Get Organization", ex.Message);
+
+                throw;
             }
-            //return new OrganizationDto()
-            //{
-            //    Id = data.Id,
-            //    Name = data.Name,
-            //    Description = data.Description,
-            //    StartDate = data.StartDate,
-            //    EndDate = data.EndDate
-            //};
-           response.Data= data.ToGetDto();
-            return response;
         }
         public async Task DeleteOrganization(int id)
         {
             try
             {
                 var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                    throw new UnauthorizedAccessException("You Are Not Authorized");
                 var entity = await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
                 if (entity == null)
                     throw new Exception("Organization Not Found");
@@ -105,17 +116,17 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Add Delete Organization");
+                log.LogError(ex.Message, "Error During Add Delete Organization");
                 
                 throw;
             }
         }
 
-        public async Task<ResponseWrapper<Organizations>> AddOrganization(AddOrganizationDto addOrganizationDto)
+        public async Task<ResponseWrapper<OrganizationDto>> AddOrganization(AddOrganizationDto addOrganizationDto)
         {
             try
             {
-                var response = new ResponseWrapper<Organizations>();
+                var response = new ResponseWrapper<OrganizationDto>();
                 var userProfile = await current.GetCurrentUser();
                 if (addOrganizationDto == null)
                  {
@@ -140,26 +151,39 @@ namespace JopApp.Service.Services
                 newOrganization.UserProfileId = userProfile.Id;
                 await work.Organizations.AddAsync(newOrganization);
                 await work.SaveAsync();
-                 response.Data=newOrganization;
+                 response.Data=newOrganization.ToGetDto();
                 return response;
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Add New Organization");
+                log.LogError(ex.Message, "Error During Add New Organization");
                 throw;
             }
         }
 
-        public async Task<ResponseWrapper<Organizations>> UpdateOrganization(int id, UpdateOrganizationDto updteRequest)
+        public async Task<ResponseWrapper<OrganizationDto>> UpdateOrganization(int id, UpdateOrganizationDto updteRequest)
         {
             try
             {
-                var response = new ResponseWrapper<Organizations>();
+                var response = new ResponseWrapper<OrganizationDto>();
                 var userProfile = await current.GetCurrentUser();
+                if(userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
 
-                var organizzation = await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
-                if (organizzation == null)
-                    throw new KeyNotFoundException($"This Organization with id{id} Not Found");
+                var organization = await work.Organizations.GetOrganizationByIdByUSerId(userProfile.Id, id);
+                if (organization == null)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
+                if(updteRequest.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
 
 
                 //organizzation.Id = updteRequest.Id;
@@ -167,17 +191,17 @@ namespace JopApp.Service.Services
                 //organizzation.Description = updteRequest.Description;
                 //organizzation.StartDate = updteRequest.StartDate;
                 //organizzation.EndDate = updteRequest.EndDate;
-                organizzation.ToUpdateDto(updteRequest);
-                organizzation.UserProfileId = userProfile.Id;
+                organization.ToUpdateDto(updteRequest);
+                organization.UserProfileId = userProfile.Id;
 
-                await work.Organizations.UpdateAsync(organizzation);
+                await work.Organizations.UpdateAsync(organization);
                 await work.SaveAsync();
-               response.Data=organizzation;
+               response.Data=organization.ToGetDto();
                 return response;
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Update Education");
+                log.LogError(ex.Message, "Error During Update Education");
                 throw;
             }
 
