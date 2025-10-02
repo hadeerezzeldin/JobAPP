@@ -1,5 +1,6 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -22,86 +23,90 @@ namespace JobAPP.API.Controllers
         [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
-            try
-            {
+           
                 var result = await service.GetAll();
-                if (result == null || result.Count == 0)
+            if (!result.IsSuccess)
+            {
+               if(result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+               if(result.Errors.Contains(ErrorTypes.NotFound))
                 {
                     return NotFound(new { message = "There is No Resumes For This User" });
                 }
-                return Ok(result);
+                return StatusCode(500, new { message = "Error Occured During Get All Resumes", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException ex)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-
-               return StatusCode(500, new { message = "Error Occured During Get All Resumes", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+            
+           
         }
 
         [HttpGet("ById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            try
-            {
+
                 var result = await service.GetById(id);
-                if (result == null)
+            if (!result.IsSuccess)
+            {
+                if(result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
                 {
                     return NotFound(new { message = "There is No Resume With this  Id " });
                 }
-                return Ok(result);
             }
-            catch (UnauthorizedAccessException ex)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Get All Resumes", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+          
         }
 
 
         [HttpPost("Add")]
         public async Task<IActionResult> Add(AddResumeDto addResumeDto)
         {
-            if (addResumeDto == null)
-            {
-                return BadRequest();
-            }
+            
             var result = await service.AddResume(addResumeDto);
-            return Ok(result);
+            if (!result.IsSuccess)
+            {
+               
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                {
+                    return BadRequest(new { message = " Resume Data Should not be null", deatils = result.Errors });
+                }
+                return StatusCode(500, new { message = "Error Occured During Add Resume", deatils = result.Errors });
+            }
+            return Ok(result.Data);
         }
 
 
         [HttpPut("Update/{id}")]
         public async Task<IActionResult> Update(int id ,[FromBody] UpdateResumeDto updateResumeDto)
         {
-            try
+             var result = await service.Update(id, updateResumeDto);
+            if (!result.IsSuccess)
             {
-                var result = await service.Update(id, updateResumeDto);
-                if(id== null || updateResumeDto == null)
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
                 {
-                    return BadRequest(new { message = " Resume Data Should not be null" });
+                    return BadRequest(new { message = " Resume Data Should not be null", deatils = result.Errors });
                 }
-                return Ok(result);
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "There is No Resume With this  Id " });
+                }
+                return StatusCode(500, new { message = "Error Occured During Update Resume", deatils = result.Errors });
             }
-            catch (UnauthorizedAccessException ex)
-            {
-
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, new { message = "Error Occured During Update Resume", deatils = ex.Message });
-            }
+                return Ok(result.Data);
+          
         }
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)

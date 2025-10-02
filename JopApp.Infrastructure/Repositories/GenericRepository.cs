@@ -38,9 +38,7 @@ namespace JopApp.Infrastructure.Repositories
         public async Task UpdateAsync(T entity)
         {
            //return await context.Set<T>().Update(entity);
-           context.Entry(entity).State =  EntityState.Modified;
-            
-
+           context.Set<T>().Update(entity);
         }
 
         public async Task DeleteAsync(int id)
