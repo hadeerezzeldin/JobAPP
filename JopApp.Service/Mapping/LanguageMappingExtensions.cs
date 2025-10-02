@@ -34,7 +34,7 @@ namespace JopApp.Service.Mapping
         {
             if (entity == null || updateLanguageDto == null)
                 return;
-            entity.Id = updateLanguageDto.Id;
+        
             entity.Name = updateLanguageDto.Name;
             entity.ProficiencyLevel = updateLanguageDto.ProficiencyLevel;
         }

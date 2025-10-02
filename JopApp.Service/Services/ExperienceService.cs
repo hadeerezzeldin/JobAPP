@@ -59,15 +59,15 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Get All Experiences");
+                log.LogError(ex.Message, "Error During Get All Experiences");
                 throw;
             }
         }
-        public async Task<ResponseWrapper<Experience>> AddExperience(AddExperienceDto addExperienceDto)
+        public async Task<ResponseWrapper<ExperienceDto>> AddExperience(AddExperienceDto addExperienceDto)
         {
             try
             {
-                var response= new ResponseWrapper<Experience>();
+                var response= new ResponseWrapper<ExperienceDto>();
              var userProfile = await current.GetCurrentUser();
                 if (userProfile == null)
                 {
@@ -94,12 +94,12 @@ namespace JopApp.Service.Services
                 newExperience.UserProfileId = userProfile.Id;
                 await work.Experience.AddAsync(newExperience);
                 await work.SaveAsync();
-                 response.Data= newExperience;
+                 response.Data= newExperience.ToGetDto();
                 return response;
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Add New Experience");
+                log.LogError(ex.Message, "Error During Add New Experience");
                 throw;
             }
         }
@@ -112,10 +112,16 @@ namespace JopApp.Service.Services
             {
                 var response = new ResponseWrapper<ExperienceDto>();
                 var userProfile = await current.GetCurrentUser();
+                if(userProfile== null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
                 if (experience == null)
                  { 
                     response.Errors.Add(ErrorTypes.NotFound);
+                    return response;
                 }
                 if (experience.UserProfileId != userProfile.Id)
                 {
@@ -141,7 +147,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Get Experience");
+                log.LogError(ex.Message, "Error During Get Experience");
                 throw;
             }
         }
@@ -152,7 +158,7 @@ namespace JopApp.Service.Services
             {
                 var userProfile = await current.GetCurrentUser();
                 var entity = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
-                if (entity == null)
+                if (entity.Id==null)
                     throw new KeyNotFoundException("This Experience Not Found");
                 if (entity.UserProfileId != userProfile.Id)
                     throw new UnauthorizedAccessException("You are not allowed to delete this Experience record");
@@ -161,22 +167,29 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex,"Error During Delete Experience");
+                log.LogError(ex.Message,"Error During Delete Experience");
                 throw;
             }
         }
 
-        public async Task <ResponseWrapper<Experience>> Update(int id,UpdateExperienceDto updateRequest)
+        public async Task <ResponseWrapper<ExperienceDto>> Update(int id,UpdateExperienceDto updateRequest)
         {
             try
             {
-                var response = new ResponseWrapper<Experience>();
+                var response = new ResponseWrapper<ExperienceDto>();
                 var userProfile = await current.GetCurrentUser();
 
                 var experience = await work.Experience.GetExperienceByIdByUSerId(userProfile.Id, id);
+                if(updateRequest.Id!= id)
+                {
+                    response.Errors.Add(ErrorTypes.InternalServerError);
+                    return response;
+
+                }
                 if (experience == null)
                 {
-                    response.Errors.Add(ErrorTypes.NotFound);
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
                 }
                 if(experience.UserProfileId != userProfile.Id)
                 {
@@ -196,12 +209,12 @@ namespace JopApp.Service.Services
 
                 await work.Experience.UpdateAsync(experience);
                 await work.SaveAsync();
-               response.Data= experience;
+               response.Data= experience.ToGetDto();
                 return response;
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Update Experience");
+                log.LogError(ex.Message, "Error During Update Experience");
 
                 throw;
             }

@@ -41,7 +41,6 @@ namespace JopApp.Service.Mapping
 
         public static void ToUpdateDto(this Education entity, UpdateEductionDto dto)
         {
-            entity.Id = dto.Id;
             entity.Degree = dto.Degree;
             entity.FieldOfStudy = dto.FieldOfStudy;
             entity.Description = dto.Description;

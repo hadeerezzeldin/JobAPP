@@ -73,28 +73,33 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Get All Educations");
+                log.LogError(ex.Message, "Error During Get All Educations");
                 throw;
             }
         }
 
 
-        public async Task<ResponseWrapper<Education>> AddEducationAsync(AddEductionDto addEductionDto)
+        public async Task<ResponseWrapper<EducationDto>> AddEducationAsync(AddEductionDto addEductionDto)
         {
             try
             {
-                var response = new ResponseWrapper<Education>();
+                var response = new ResponseWrapper<EducationDto>();
                 var userProfile = await current.GetCurrentUser();
+                if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 if(addEductionDto == null)
                 {
-                    response.Errors.Add(ErrorTypes.NotFound);
+                    response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
                 var newEducation = addEductionDto.ToEntity();
                 newEducation.UserProfileId = userProfile.Id;
                 await  work.Education.AddAsync(newEducation);
                     await work.SaveAsync();
-                response.Data= newEducation;
+                response.Data= newEducation.ToGetDto();
                 return response;
 
                 //Manual Mappig
@@ -113,7 +118,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Add Education");
+                log.LogError(ex.Message, "Error During Add Education");
                 throw;
             }
         }
@@ -158,31 +163,42 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "Error during Get Education By Id");
+                log.LogError(ex.Message, "Error during Get Education By Id");
                 throw;
             }
 
         }
 
-        public async Task<ResponseWrapper<Education>> UpdateEducationAsync(int id, UpdateEductionDto updateRequest)
+        public async Task<ResponseWrapper<EducationDto>> UpdateEducationAsync(int id, UpdateEductionDto updateRequest)
         {
             try
             {
-                var response = new ResponseWrapper<Education>();
+                var response = new ResponseWrapper<EducationDto>();
                 var userProfile = await current.GetCurrentUser();
+                    if (userProfile == null)
+                {
+                    response.Errors.Add(ErrorTypes.Unauthorized);
+                    return response;
+                }
                 var existingEducation = await work.Education.GetEducationByIdByUSerId(userProfile.Id, id);
-
-
                 if (existingEducation == null)
                 {
                     response.Errors.Add(ErrorTypes.NotFound);
                     return response;
                 }
+                if (updateRequest.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.InternalServerError);
+                    return response;
+                }
+
+             
          
                 existingEducation.ToUpdateDto(updateRequest);
+                existingEducation.UserProfileId = userProfile.Id;   
                 await  work.Education.UpdateAsync(existingEducation);
                 await work.SaveAsync();
-                response.Data= existingEducation;
+                response.Data= existingEducation.ToGetDto();
                 return response;
                 // Line 179 Manual Mapping
                 //existingEducation.Id = updateRequest.Id;
@@ -197,7 +213,7 @@ namespace JopApp.Service.Services
 
             catch (Exception ex)
             {
-                log.LogError(ex, "Error During Update Education");
+                log.LogError(ex.Message, "Error During Update Education");
                 throw;
             }
         }
@@ -216,7 +232,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError(ex,"Error During Delete Education");
+                log.LogError(ex.Message,"Error During Delete Education");
                 throw;
             }
         }

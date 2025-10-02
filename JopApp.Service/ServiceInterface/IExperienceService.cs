@@ -12,9 +12,9 @@ namespace JopApp.Service.ServiceInterface
     public interface IExperienceService
     {
         Task<ResponseWrapper<List<ExperienceDto>>> GetAll();
-        Task<ResponseWrapper<Experience>> AddExperience(AddExperienceDto dto);
+        Task<ResponseWrapper<ExperienceDto>> AddExperience(AddExperienceDto dto);
         Task<ResponseWrapper<ExperienceDto>> GetById(int id);
         Task DeleteExperience(int id);
-        Task<ResponseWrapper<Experience>> Update(int id,UpdateExperienceDto udto);
+        Task<ResponseWrapper<ExperienceDto>> Update(int id,UpdateExperienceDto udto);
     }
 }

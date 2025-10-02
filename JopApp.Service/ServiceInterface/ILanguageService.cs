@@ -12,10 +12,10 @@ namespace JopApp.Service.ServiceInterface
     public interface ILanguageService
     {
         Task<ResponseWrapper<List<LanguageDto>>> GetAll();
-        Task<ResponseWrapper<Languages>> AddLanguage(AddLanguageDto ldto);
+        Task<ResponseWrapper<LanguageDto>> AddLanguage(AddLanguageDto ldto);
 
         Task<ResponseWrapper<LanguageDto>> GetLanguageById(int id);
         Task Delete(int id);
-        Task<ResponseWrapper<Languages>> Update(int id,UpdateLanguageDto lang);
+        Task<ResponseWrapper<LanguageDto>> Update(int id,UpdateLanguageDto lang);
     }
 }

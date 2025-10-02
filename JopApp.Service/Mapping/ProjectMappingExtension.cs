@@ -43,7 +43,6 @@ namespace JopApp.Service.Mapping
         {
             if (entity == null) return;
             if (dto == null) return;
-            entity.Id = dto.Id;
             entity.Title = dto.Title;
             entity.Description = dto.Description;
             entity.ProjectURL = dto.ProjectURL;

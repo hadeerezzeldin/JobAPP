@@ -38,7 +38,7 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Education" });
                 }
-                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
                     return Unauthorized();
                 }
@@ -58,7 +58,7 @@ namespace JobAPP.API.Controllers
                     {
                         return NotFound(new { message = "There is No Education" });
                     }
-                    if (result.Errors.Contains(ErrorTypes.ValidationError))
+                    if (result.Errors.Contains(ErrorTypes.Unauthorized))
                     {
                         return Unauthorized();
                     }
@@ -82,9 +82,9 @@ namespace JobAPP.API.Controllers
                 {
                     return BadRequest(new { message = "Invalid Data", details = result.Errors });
                 }
-                if(result.Errors.Contains(ErrorTypes.NotFound))
+                if(result.Errors.Contains(ErrorTypes.Unauthorized))
                 {
-                    return NotFound(new { message = "User Not Found" });
+                    return Unauthorized();
                 }
                 return StatusCode(500, new { message = "Error Occured During Add Education", deatils = result.Errors });
             }
@@ -92,21 +92,23 @@ namespace JobAPP.API.Controllers
         }
         [Authorize]
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> UpdateEducation(int id , UpdateEductionDto updateEductionDto)
+        public async Task<IActionResult> UpdateEducation(int id ,[FromBody] UpdateEductionDto updateEductionDto)
         {
-            
-                //if (updateEductionDto == null)
-                //    return BadRequest("Uupdated Request should not be Null");
+           
                var result = await service.UpdateEducationAsync(id, updateEductionDto);
                 if(!result.IsSuccess)
                 {
-                    if (result.Errors.Contains(ErrorTypes.ValidationError))
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                {
+                    return NotFound(new { message = "User Not Found" });
+                }
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
                     {
                         return BadRequest(new { message = "Invalid Data", details = result.Errors });
-                    }
-                    if (result.Errors.Contains(ErrorTypes.NotFound))
-                    {
-                        return NotFound(new { message = "User Not Found" });
                     }
                     return StatusCode(500, new { message = "Error Occured During Update Education", deatils = result.Errors });
             }
@@ -123,9 +125,9 @@ namespace JobAPP.API.Controllers
         {
             try
             {
-                //var entity = await service.GetById(id);
-                //if (entity == null)
-                //    return NotFound($"There is No Education with Id={id}");
+
+                if (id==null)
+                    return NotFound($"There is No Education with Id={id}");
                 await service.DeleteEducationAsync(id);
                 return Ok(new { message = "Deleted Success" });
             }

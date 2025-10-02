@@ -40,6 +40,11 @@ namespace JopApp.Service.Services
                     response.Errors.Add(ErrorTypes.Unauthorized);
                     return response;
                 }
+                if(addResumeDto == null)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
                 if(!Uri.TryCreate(addResumeDto.Url, UriKind.Absolute, out var uri))
                 {
                    response.Errors.Add(ErrorTypes.ValidationError);
@@ -179,6 +184,16 @@ namespace JopApp.Service.Services
                     return response;
                 }
                 var exisitingResume= await work.Resume.GetResumeByIdByUserIdAsync(userProfile.Id, id);
+                if(updateResumeDto.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
+                if(updateResumeDto.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.InternalServerError);
+                    return response;
+                }
                 if (exisitingResume == null)
                 {
                     response.Errors.Add(ErrorTypes.NotFound);

@@ -44,7 +44,7 @@ namespace JopApp.Service.Services
                 }
                 if(userProfile==null)
                 {
-                    response.Errors.Add(ErrorTypes.ValidationError);
+                    response.Errors.Add(ErrorTypes.Unauthorized);
                     return response;
                 }
                 //--Manual Mapping----
@@ -62,7 +62,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError("Error During All Languages",ex);
+                log.LogError("Error During All Languages",ex.Message);
 
                 throw;
             }
@@ -71,11 +71,11 @@ namespace JopApp.Service.Services
            
         }
 
-        public async Task<ResponseWrapper<Languages>> AddLanguage(AddLanguageDto addLanguageDto)
+        public async Task<ResponseWrapper<LanguageDto>> AddLanguage(AddLanguageDto addLanguageDto)
         {
             try
             {
-                var response = new ResponseWrapper<Languages>();
+                var response = new ResponseWrapper<LanguageDto>();
                
                 var userProfile = await current.GetCurrentUser();
                 if (userProfile == null)
@@ -94,7 +94,7 @@ namespace JopApp.Service.Services
                 //};
                 if (addLanguageDto == null)
                 {
-                    response.Errors.Add(ErrorTypes.InternalServerError);
+                    response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
 
@@ -102,13 +102,13 @@ namespace JopApp.Service.Services
                 newLanguage.UserProfileId = userProfile.Id;
                 await work.Languages.AddAsync(newLanguage);
                 await work.SaveAsync();
-               response.Data= newLanguage;
+               response.Data= newLanguage.ToGetDto();
                 return response;
 
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Adding Language",ex);
+                log.LogError("Error During Adding Language",ex.Message);
 
                 throw;
             }
@@ -143,7 +143,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Get Language By Id", ex);
+                log.LogError("Error During Get Language By Id", ex.Message);
 
                 throw;
             }
@@ -155,6 +155,9 @@ namespace JopApp.Service.Services
             {
                 var userProfile = await current.GetCurrentUser();
                 var entity = await work.Languages.GetLanguagesByIdByUSerId(userProfile.Id, id);
+                if(userProfile == null)
+                    throw new  UnauthorizedAccessException("You Are Not Authorized");
+
                 if (entity == null)
                     throw new KeyNotFoundException($"This Language with id {id} Not Found");
                 await work.Languages.DeleteAsync(id);
@@ -162,7 +165,7 @@ namespace JopApp.Service.Services
             }
             catch (Exception ex )
             {
-                log.LogError("Error During Delete LAnguage",ex);
+                log.LogError("Error During Delete LAnguage",ex.Message);
                 throw;
             }
 
@@ -170,11 +173,11 @@ namespace JopApp.Service.Services
 
         }
 
-        public async Task<ResponseWrapper<Languages>> Update(int id,UpdateLanguageDto updateRequest)
+        public async Task<ResponseWrapper<LanguageDto>> Update(int id,UpdateLanguageDto updateRequest)
         {
             try
             {
-                var response = new ResponseWrapper<Languages>();
+                var response = new ResponseWrapper<LanguageDto>();
                 var userProfile = await current.GetCurrentUser();
                 var exisitingLanguage = await work.Languages.GetLanguagesByIdByUSerId(userProfile.Id, id);
 
@@ -188,9 +191,14 @@ namespace JopApp.Service.Services
                     response.Errors.Add(ErrorTypes.NotFound);
                     return response;
                 }
+                if(updateRequest.Id != id)
+                {
+                    response.Errors.Add(ErrorTypes.ValidationError);
+                    return response;
+                }
                 if (updateRequest == null)
                 {
-                    response.Errors.Add(ErrorTypes.InternalServerError);
+                    response.Errors.Add(ErrorTypes.ValidationError);
                     return response;
                 }
 
@@ -205,12 +213,12 @@ namespace JopApp.Service.Services
 
                 await work.Languages.UpdateAsync(exisitingLanguage);
                 await work.SaveAsync();
-              response.Data= exisitingLanguage;
+              response.Data= exisitingLanguage.ToGetDto();
                 return response;
             }
             catch (Exception ex)
             {
-                log.LogError("Error During Update Language",ex);
+                log.LogError("Error During Update Language",ex.Message);
 
                 throw;
             }

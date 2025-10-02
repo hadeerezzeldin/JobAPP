@@ -81,10 +81,10 @@ namespace JobAPP.API.Controllers
             {
                 if(result.Errors.Contains(ErrorTypes.Unauthorized))
                     return Unauthorized();
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                    return NotFound();
                 if (result.Errors.Contains(ErrorTypes.ValidationError))
                     return BadRequest("Invalid Format");
-                    if (result.Errors.Contains(ErrorTypes.NotFound))
-                    return NotFound();
                     return StatusCode(500, new { message = "Error During Update Certificate", result.Errors });
 
             }

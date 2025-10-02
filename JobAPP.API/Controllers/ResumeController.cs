@@ -103,7 +103,11 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Resume With this  Id " });
                 }
-                return StatusCode(500, new { message = "Error Occured During Update Resume", deatils = result.Errors });
+                if(result.Errors.Contains(ErrorTypes.InternalServerError))
+                {
+                    return BadRequest("Id is not match");
+                }
+                return StatusCode(500, new { message = "Error Occured During Update Resume, id is not correct", deatils = result.Errors });
             }
                 return Ok(result.Data);
           

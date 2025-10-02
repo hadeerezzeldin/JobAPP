@@ -70,6 +70,10 @@ namespace JobAPP.API.Controllers
                 {
                     return NotFound(new { message = "There is No Language" });
                 }
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                {
+                    return Unauthorized();
+                }
                 if (result.Errors.Contains(ErrorTypes.ValidationError))
                 {
                     return BadRequest(new {message= "Validation Error,Should not be null", details = result.Errors });
@@ -89,7 +93,7 @@ namespace JobAPP.API.Controllers
             {
                 if (result.Errors.Contains(ErrorTypes.NotFound))
                 {
-                    return NotFound(new { message = "There is No User" });
+                    return NotFound(new { message = $"There is No Language with this {id}" });
                 }
                 if (result.Errors.Contains(ErrorTypes.ValidationError))
                 {
@@ -112,6 +116,8 @@ namespace JobAPP.API.Controllers
         {
             try
             {
+                if (id == null)
+                    return NotFound($"There is No Language with this {id}");
                 await service.Delete(id);
                 return Ok("Language Deleted Successfully");
             }
