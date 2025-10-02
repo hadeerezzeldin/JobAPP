@@ -1,5 +1,7 @@
 ﻿using JopApp.Service.DTOs;
 using JopApp.Service.ServiceInterface;
+using JopApp.Service.ServiceResponse;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +9,7 @@ namespace JobAPP.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class CertificatesController : ControllerBase
     {
         private readonly ICertificateService service;
@@ -19,83 +22,99 @@ namespace JobAPP.API.Controllers
         [HttpGet("All")]
         public async Task<IActionResult> GetAll()
         {
-            try
-            {
+          
                 var result = await service.GetAll();
-                if (result == null || result.Count == 0)
-                {
+             if(!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                    return Unauthorized();
+                if (result.Errors.Contains(ErrorTypes.NotFound))
                     return NotFound();
-                }
-                return Ok(result);
-
+                return StatusCode(500,new {message= "Error During Get All Certificates" ,result.Errors});
             }
-            catch (UnauthorizedAccessException ex)
-            {
+            return Ok(result.Data);
 
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "Error Occured During Add Certificate", deatils = ex.Message });
-
-                throw;
-            }
+           
         }
 
         [HttpPost("Add")]
-        public async Task<IActionResult> Add(AddCertificatesDto addCertificatesDto)
+        public async Task<IActionResult> Add([FromBody] AddCertificatesDto addCertificatesDto)
         {
-            try
-            {
-                if (addCertificatesDto == null)
-                {
-                    return BadRequest("Invalid Request");
-                }
+           
                 var result = await service.Add(addCertificatesDto);
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException ex)
+            if (!result.IsSuccess)
             {
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                    return Unauthorized();
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                    return BadRequest("Invalid URL format.");
+                return StatusCode(500, new { message = "Error During Get Add Certificate", result.Errors });
 
-                return Unauthorized();
             }
-            catch (Exception ex)
-            {
-              return StatusCode(500, new { message = "Error Occured During Add Certificate", deatils = ex.Message});
-
-                throw;
-            }
+            return Ok(result.Data);
+        
         }
 
         [HttpGet("ById/{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await service.GetById(id);
-            if (result == null)
-                return NotFound();
-            return Ok(result);  
+            if (!result.IsSuccess)
+            {
+                if (result.Errors.Contains(ErrorTypes.Unauthorized))
+                    return Unauthorized();
+                if (result.Errors.Contains(ErrorTypes.NotFound))
+                    return NotFound();
+                return StatusCode(500, new { message = "Error During Get Certificate By Id", result.Errors });
+
+            }
+            return Ok(result.Data);  
         }
 
         [HttpPut("Update/{id}")]
-        public async Task<IActionResult> Update(int id , UpdateCertificateDto updateCertificateDto)
+        public async Task<IActionResult> Update(int id ,[FromBody] UpdateCertificateDto updateCertificateDto)
         {
-            if(id==null || updateCertificateDto == null)
-            {
-                return BadRequest();
-            }
+
+           
             var result = await service.Update(id, updateCertificateDto);
-            return Ok(result);
+            if(!result.IsSuccess)
+            {
+                if(result.Errors.Contains(ErrorTypes.Unauthorized))
+                    return Unauthorized();
+                if (result.Errors.Contains(ErrorTypes.ValidationError))
+                    return BadRequest("Invalid Format");
+                    if (result.Errors.Contains(ErrorTypes.NotFound))
+                    return NotFound();
+                    return StatusCode(500, new { message = "Error During Update Certificate", result.Errors });
+
+            }
+            return Ok(result.Data);
         }
 
         [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await service.Delete(id);
-            if (id ==null)
+            try
             {
-                return NotFound();
+                if (id == null)
+                {
+                    return NotFound(new { message = $"There is No Resume With this {id}" });
+                }
+                await service.Delete(id);
+               
+                return Ok(new { message = "Deleted Successfully" });
             }
-            return Ok(new {message="Deleted Successfully"});
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized();
+             
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error During Delete Certificate",error= ex.Message });
+
+            
+            }
         }
     }
 }
