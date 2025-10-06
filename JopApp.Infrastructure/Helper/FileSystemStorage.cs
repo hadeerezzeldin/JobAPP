@@ -43,7 +43,7 @@ namespace JopApp.Infrastructure.Helper
 
         }
 
-        public Task DeleteFilsAsync(string? relativePath)
+        public Task DeleteFileAsync(string? relativePath)
         {
             if(string.IsNullOrEmpty(relativePath))
                 return Task.CompletedTask;

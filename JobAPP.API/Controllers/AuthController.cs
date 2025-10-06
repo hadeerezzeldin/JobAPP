@@ -85,7 +85,7 @@ namespace JobAPP.API.Controllers
 
                 //generate token
                 var myToken = new JwtSecurityToken(
-                    issuer: config["JWT:Issure"],
+                    issuer: config["JWT:Issuer"],
                     audience: config["JWT:Audience"],
                     expires: DateTime.Now.AddDays(1),
                     claims: UserClaims,
